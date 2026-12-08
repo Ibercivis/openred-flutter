@@ -38,6 +38,8 @@ dependencies:
   http: ^1.2.2
   shared_preferences: ^2.3.3
   google_sign_in: ^6.2.2
+  # Signing in with an Ibercivis account, in the system browser (lib/ibercivis_account.dart).
+  flutter_appauth: ^12.1.0
   share_plus: ^10.1.4
   url_launcher: ^6.3.1
   flutter_foreground_task: ^9.2.0
