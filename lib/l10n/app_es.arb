@@ -115,6 +115,11 @@
   ,"snackGoogleNoAccessToken": "Google no devolvió un access token"
   ,"snackGoogleLoginFailed": "Error al iniciar sesión con Google"
   ,"snackGoogleNotSupported": "El inicio de sesión con Google no está disponible en esta plataforma"
+  ,"continueWithIbercivis": "Iniciar sesión con tu cuenta Ibercivis"
+  ,"ibercivisSeparateAccount": "Iniciar sesión así con un correo que no tenga cuenta aquí crea una cuenta de OpenRed nueva y separada, sin las medidas de ninguna cuenta que ya tengas. Si ya hay una cuenta de OpenRed con ese correo, inicia sesión arriba como la creaste: con su contraseña o con Google."
+  ,"snackIbercivisCancelled": "Inicio de sesión con Ibercivis cancelado"
+  ,"snackIbercivisEmailInUse": "Ya hay una cuenta de OpenRed con este correo electrónico, así que no se ha creado una segunda. Inicia sesión arriba como la creaste: con su contraseña o con Google."
+  ,"snackIbercivisLoginFailed": "No se pudo iniciar sesión con tu cuenta Ibercivis. Inténtalo de nuevo."
   ,"snackLoggedOut": "Sesión cerrada correctamente"
 
   ,"na": "N/A"

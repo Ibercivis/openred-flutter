@@ -227,6 +227,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'Google sign-in is not available on this platform';
 
   @override
+  String get continueWithIbercivis => 'Sign in with your Ibercivis account';
+
+  @override
+  String get ibercivisSeparateAccount =>
+      'Signing in this way with an email address that has no account here creates a new, separate OpenRed account, without the measurements of any account you already have. If an OpenRed account already uses that address, sign in above the way you created it instead: with its password, or with Google.';
+
+  @override
+  String get snackIbercivisCancelled => 'Ibercivis sign-in cancelled';
+
+  @override
+  String get snackIbercivisEmailInUse =>
+      'An OpenRed account already uses this email address, so no second one was created. Sign in above the way you created it: with its password, or with Google.';
+
+  @override
+  String get snackIbercivisLoginFailed =>
+      'Signing in with your Ibercivis account did not work. Please try again.';
+
+  @override
   String get snackLoggedOut => 'Logged out successfully';
 
   @override

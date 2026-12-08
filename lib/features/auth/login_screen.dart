@@ -5,8 +5,39 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../api_service.dart';
 import '../../config.dart';
+import '../../ibercivis_account.dart';
 import '../../l10n/app_localizations.dart';
 import '../../main.dart';
+
+SnackBar ibercivisSignInFailureSnackBar(
+  AppLocalizations l10n,
+  IbercivisSignInFailure failure,
+) {
+  final (message, color, duration) = switch (failure) {
+    IbercivisSignInFailure.cancelled => (
+      l10n.snackIbercivisCancelled,
+      Colors.orange,
+      const Duration(seconds: 4),
+    ),
+    // Long enough to be read: this is where somebody who already has an
+    // OpenRed account with that address is told what to do instead.
+    IbercivisSignInFailure.emailInUse => (
+      l10n.snackIbercivisEmailInUse,
+      Colors.red,
+      const Duration(seconds: 8),
+    ),
+    IbercivisSignInFailure.failed => (
+      l10n.snackIbercivisLoginFailed,
+      Colors.red,
+      const Duration(seconds: 4),
+    ),
+  };
+  return SnackBar(
+    content: Text(message),
+    backgroundColor: color,
+    duration: duration,
+  );
+}
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -106,6 +137,26 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       );
     }
+  }
+
+  Future<void> _handleIbercivisLogin() async {
+    setState(() => _isLoading = true);
+
+    final failure = await _apiService.loginWithIbercivisAccount();
+
+    // This one waits on the system browser, so the screen may be gone by the
+    // time it answers.
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (failure == null) {
+      _goToMain();
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      ibercivisSignInFailureSnackBar(AppLocalizations.of(context), failure),
+    );
   }
 
   Future<void> _handleGoogleLogin() async {
@@ -293,6 +344,24 @@ class _LoginScreenState extends State<LoginScreen> {
               icon: const Icon(Icons.account_circle_outlined),
               label: Text(l10n.continueWithGoogle),
             ),
+            // Signing in with an Ibercivis account, off entirely in a build that
+            // was given no service to reach.
+            if (ibercivisAccountEnabled) ...[
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: _handleIbercivisLogin,
+                icon: const Icon(Icons.badge_outlined),
+                label: Text(l10n.continueWithIbercivis),
+              ),
+              const SizedBox(height: 8),
+              // Before the choice, not after it: an address that already has an
+              // OpenRed account is refused, and one that does not gets a new and
+              // separate account.
+              Text(
+                l10n.ibercivisSeparateAccount,
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+              ),
+            ],
             const SizedBox(height: 24),
             TextButton(
               onPressed: () => setState(() => _showRegister = true),
