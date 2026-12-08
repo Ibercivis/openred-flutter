@@ -27,6 +27,15 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // The scheme an Ibercivis account sign-in comes back at, read by AppAuth's
+        // redirect activity. It is the application id above, and the same string
+        // as the redirect URI in lib/ibercivis_account.dart and the iOS Info.plist
+        // entry.
+        manifestPlaceholders.putAll(
+            mapOf(
+                "appAuthRedirectScheme" to "es.ibercivis.openred"
+            )
+        )
     }
 
     // Load keystore configuration
