@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'config.dart';
+import 'ibercivis_account.dart';
 
 enum H3AggregationSource {
   radiation,
@@ -302,7 +304,62 @@ class ApiService {
       };
     }
   }
-  
+
+  /// Signs in with an Ibercivis account and has the backend redeem the code.
+  ///
+  /// The browser's half is `ibercivis_account.dart`; this is the API's half. What
+  /// comes back is the same `key` `login` above stores, and no token from the
+  /// service passes through here.
+  ///
+  /// Returns `null` when signed in, or an [IbercivisSignInFailure] which the
+  /// login screens turn into a message in the person's language.
+  Future<IbercivisSignInFailure?> loginWithIbercivisAccount() async {
+    final IbercivisAccountCode signIn;
+    try {
+      signIn = await startIbercivisAccountSignIn();
+    } on IbercivisAccountCancelled {
+      return IbercivisSignInFailure.cancelled;
+    } catch (e) {
+      debugPrint('Ibercivis account authorization failed: $e');
+      return IbercivisSignInFailure.failed;
+    }
+
+    try {
+      final response = await http.post(
+        Uri.parse('$authBaseUrl/dj-rest-auth/ibercivis/'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'code': signIn.code,
+          'code_verifier': signIn.codeVerifier,
+          // Named, because the backend serves more than one callback.
+          'redirect_uri': signIn.redirectUri,
+        }),
+      ).timeout(const Duration(seconds: 15));
+
+      if (response.statusCode == 200) {
+        final token = _decodeMapOrDetail(response.body)['key'];
+        if (token is String && token.isNotEmpty) {
+          await saveToken(token);
+          return null;
+        }
+      }
+
+      // The backend refuses an address an account here already holds, and says
+      // so under `email`, which nothing posted above carries. So this refusal is
+      // told apart by where it arrives rather than by the words it arrives in.
+      if (response.statusCode == 400 &&
+          _decodeMapOrDetail(response.body)['email'] != null) {
+        return IbercivisSignInFailure.emailInUse;
+      }
+
+      debugPrint('Ibercivis account login error: ${response.statusCode} ${response.body}');
+      return IbercivisSignInFailure.failed;
+    } catch (e) {
+      debugPrint('Ibercivis account login exception: $e');
+      return IbercivisSignInFailure.failed;
+    }
+  }
+
   // Register new user
   Future<Map<String, dynamic>> register(
     String name,

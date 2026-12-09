@@ -228,6 +228,25 @@ class AppLocalizationsEs extends AppLocalizations {
       'El inicio de sesión con Google no está disponible en esta plataforma';
 
   @override
+  String get continueWithIbercivis => 'Iniciar sesión con tu cuenta Ibercivis';
+
+  @override
+  String get ibercivisSeparateAccount =>
+      'Iniciar sesión así con un correo que no tenga cuenta aquí crea una cuenta de OpenRed nueva y separada, sin las medidas de ninguna cuenta que ya tengas. Si ya hay una cuenta de OpenRed con ese correo, inicia sesión arriba como la creaste: con su contraseña o con Google.';
+
+  @override
+  String get snackIbercivisCancelled =>
+      'Inicio de sesión con Ibercivis cancelado';
+
+  @override
+  String get snackIbercivisEmailInUse =>
+      'Ya hay una cuenta de OpenRed con este correo electrónico, así que no se ha creado una segunda. Inicia sesión arriba como la creaste: con su contraseña o con Google.';
+
+  @override
+  String get snackIbercivisLoginFailed =>
+      'No se pudo iniciar sesión con tu cuenta Ibercivis. Inténtalo de nuevo.';
+
+  @override
   String get snackLoggedOut => 'Sesión cerrada correctamente';
 
   @override

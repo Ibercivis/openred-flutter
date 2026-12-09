@@ -5,6 +5,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../api_service.dart';
 import '../../config.dart';
+import '../../ibercivis_account.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/login_screen.dart';
 import 'settings_page.dart';
@@ -142,6 +143,33 @@ class _ProfilePageState extends State<ProfilePage> {
         );
       }
     }
+  }
+
+  Future<void> _handleIbercivisLogin() async {
+    setState(() => _isLoading = true);
+
+    final failure = await _apiService.loginWithIbercivisAccount();
+
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+
+    if (failure == null) {
+      await _checkLoginStatus();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.snackLoginSuccessful),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+      return;
+    }
+
+    setState(() => _isLoading = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      ibercivisSignInFailureSnackBar(l10n, failure),
+    );
   }
 
   Future<void> _handleGoogleLogin() async {
@@ -544,6 +572,26 @@ class _ProfilePageState extends State<ProfilePage> {
                 label: Text(l10n.continueWithGoogle, style: const TextStyle(fontSize: 16)),
               ),
             ),
+            if (ibercivisAccountEnabled) ...[
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: OutlinedButton.icon(
+                  onPressed: _isLoading ? null : _handleIbercivisLogin,
+                  icon: const Icon(Icons.badge_outlined),
+                  label: Text(l10n.continueWithIbercivis, style: const TextStyle(fontSize: 16)),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.ibercivisSeparateAccount,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             TextButton(
               onPressed: () {

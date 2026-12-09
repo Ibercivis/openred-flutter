@@ -481,6 +481,36 @@ abstract class AppLocalizations {
   /// **'Google sign-in is not available on this platform'**
   String get snackGoogleNotSupported;
 
+  /// No description provided for @continueWithIbercivis.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your Ibercivis account'**
+  String get continueWithIbercivis;
+
+  /// No description provided for @ibercivisSeparateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in this way with an email address that has no account here creates a new, separate OpenRed account, without the measurements of any account you already have. If an OpenRed account already uses that address, sign in above the way you created it instead: with its password, or with Google.'**
+  String get ibercivisSeparateAccount;
+
+  /// No description provided for @snackIbercivisCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Ibercivis sign-in cancelled'**
+  String get snackIbercivisCancelled;
+
+  /// No description provided for @snackIbercivisEmailInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'An OpenRed account already uses this email address, so no second one was created. Sign in above the way you created it: with its password, or with Google.'**
+  String get snackIbercivisEmailInUse;
+
+  /// No description provided for @snackIbercivisLoginFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in with your Ibercivis account did not work. Please try again.'**
+  String get snackIbercivisLoginFailed;
+
   /// No description provided for @snackLoggedOut.
   ///
   /// In en, this message translates to:
