@@ -69,8 +69,30 @@ class IbercivisAccountCode {
 /// Somebody closed the browser or declined. Not a failure to report as one.
 class IbercivisAccountCancelled implements Exception {}
 
+/// The version of the wording `IbercivisAccountLinkDialog` shows. The API
+/// records it with the acceptance and refuses an acceptance of any other, so it
+/// changes with that text, in the React app and in the API's
+/// `IBERCIVIS_ACCOUNT_LINK_WORDING`, together. The text is a placeholder until
+/// the wording shared by the Ibercivis sites is agreed.
+const String ibercivisAccountLinkWording = '2026-12-placeholder';
+
+/// The API's answer when an OpenRed account already holds the address: no token
+/// yet, and an offer to link that account, good for one answer within minutes.
+class IbercivisAccountLinkOffer {
+  const IbercivisAccountLinkOffer({required this.linkTicket, required this.email});
+
+  /// Opaque. Sent back as it came, and only if the person accepts.
+  final String linkTicket;
+
+  /// The address of the account that would be linked.
+  final String email;
+}
+
 /// Why an Ibercivis account sign-in did not finish.
-enum IbercivisSignInFailure { cancelled, emailInUse, failed }
+///
+/// [declined]: an OpenRed account already holds the address, and the person
+/// chose not to link it. Nothing was written.
+enum IbercivisSignInFailure { cancelled, emailInUse, declined, failed }
 
 /// Opens the service's sign-in in the system browser and waits for the code.
 ///

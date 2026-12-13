@@ -490,8 +490,44 @@ abstract class AppLocalizations {
   /// No description provided for @ibercivisSeparateAccount.
   ///
   /// In en, this message translates to:
-  /// **'Signing in this way with an email address that has no account here creates a new, separate OpenRed account, without the measurements of any account you already have. If an OpenRed account already uses that address, sign in above the way you created it instead: with its password, or with Google.'**
+  /// **'Signing in this way with an email address that has no account here creates a new, separate OpenRed account, without the measurements of any account you already have. If an OpenRed account already uses that address, you may be asked to link it to your Ibercivis account; otherwise sign in above the way you created it: with its password, or with Google.'**
   String get ibercivisSeparateAccount;
+
+  /// No description provided for @ibercivisLinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link your OpenRed account?'**
+  String get ibercivisLinkTitle;
+
+  /// No description provided for @ibercivisLinkBody.
+  ///
+  /// In en, this message translates to:
+  /// **'An OpenRed account already uses {email}. Link it to your Ibercivis account to sign in to it this way from now on, with all its devices, tracks and measurements.'**
+  String ibercivisLinkBody(String email);
+
+  /// No description provided for @ibercivisLinkTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'By linking, you accept OpenRed\'s terms of service and privacy policy.'**
+  String get ibercivisLinkTerms;
+
+  /// No description provided for @ibercivisLinkDeclineNote.
+  ///
+  /// In en, this message translates to:
+  /// **'If you decline, nothing changes: you are not signed in, that account stays as it is, and no second account is created.'**
+  String get ibercivisLinkDeclineNote;
+
+  /// No description provided for @ibercivisLinkAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Link my account'**
+  String get ibercivisLinkAccept;
+
+  /// No description provided for @ibercivisLinkDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'No, thanks'**
+  String get ibercivisLinkDecline;
 
   /// No description provided for @snackIbercivisCancelled.
   ///
@@ -504,6 +540,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'An OpenRed account already uses this email address, so no second one was created. Sign in above the way you created it: with its password, or with Google.'**
   String get snackIbercivisEmailInUse;
+
+  /// No description provided for @snackIbercivisLinkDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was linked. You can still sign in above with that account\'s password, or with Google.'**
+  String get snackIbercivisLinkDeclined;
 
   /// No description provided for @snackIbercivisLoginFailed.
   ///

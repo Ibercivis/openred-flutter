@@ -64,7 +64,7 @@ flutter run \
 
 With both, **"Sign in with your Ibercivis account"** appears under the Google button, with the same
 note the web app shows: an address with no account here gets a new and separate OpenRed account, and
-an address that already has one is refused. Without them the button is not shown and nothing else
+an address that already has one may be offered a link to it. Without them the button is not shown and nothing else
 changes.
 
 What happens when it is pressed:
@@ -79,6 +79,13 @@ What happens when it is pressed:
 - The app posts that code, the verifier and that redirect URI to `POST /dj-rest-auth/ibercivis/`,
   and stores the `key` it gets back exactly where a password sign-in stores it. **The client secret
   and the ID token stay on the API**; the app reads neither.
+- When an OpenRed account already holds the address, the API may answer `202` with an offer instead
+  of a `key`, under the conditions its `LOCAL-DEV.md` lists. The app then asks, in
+  `lib/features/auth/ibercivis_account_link_dialog.dart`, and only on **Link my account** posts the
+  offer back to `POST /dj-rest-auth/ibercivis/link/` with the version of the text it showed,
+  `ibercivisAccountLinkWording`. That constant changes with the text, together with the web app's
+  and the API's. Declining posts nothing. The text names the terms of service and the privacy
+  policy without linking them: the app has no page or address for either.
 
 `android:taskAffinity=""` is gone from `MainActivity`: with it, AppAuth drops the code on its way
 back. The manifest says why.
@@ -118,7 +125,10 @@ Neither has been exercised.
 
 ## What has been run
 
-`flutter analyze` and `flutter pub get` on 3.38.10. The API's half has tests in its own repository,
+`flutter analyze` and `flutter pub get` on 3.38.10. The link step is covered by
+`test/ibercivis_account_link_test.dart` (against a fake API) and
+`test/ibercivis_account_link_dialog_test.dart`, run with Flutter 3.50.1 and not yet on a device. The
+API's half has tests in its own repository,
 and the service's half in [`Ibercivis/citsci-federation`](https://github.com/Ibercivis/citsci-federation).
 
 The sign-in was run on 8 December 2026, debug build, Flutter 3.38.10, on a Nothing Phone (3a) Pro

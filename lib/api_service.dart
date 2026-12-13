@@ -313,7 +313,13 @@ class ApiService {
   ///
   /// Returns `null` when signed in, or an [IbercivisSignInFailure] which the
   /// login screens turn into a message in the person's language.
-  Future<IbercivisSignInFailure?> loginWithIbercivisAccount() async {
+  ///
+  /// When an OpenRed account already holds the address, the backend may offer
+  /// to link it instead of signing in. [confirmLink] asks the person, and the
+  /// accounts are linked only if it answers true.
+  Future<IbercivisSignInFailure?> loginWithIbercivisAccount({
+    required Future<bool> Function(IbercivisAccountLinkOffer) confirmLink,
+  }) async {
     final IbercivisAccountCode signIn;
     try {
       signIn = await startIbercivisAccountSignIn();
@@ -323,7 +329,14 @@ class ApiService {
       debugPrint('Ibercivis account authorization failed: $e');
       return IbercivisSignInFailure.failed;
     }
+    return redeemIbercivisAccountCode(signIn, confirmLink: confirmLink);
+  }
 
+  /// The backend's half of [loginWithIbercivisAccount], from the code onwards.
+  Future<IbercivisSignInFailure?> redeemIbercivisAccountCode(
+    IbercivisAccountCode signIn, {
+    required Future<bool> Function(IbercivisAccountLinkOffer) confirmLink,
+  }) async {
     try {
       final response = await http.post(
         Uri.parse('$authBaseUrl/dj-rest-auth/ibercivis/'),
@@ -337,11 +350,27 @@ class ApiService {
       ).timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
-        final token = _decodeMapOrDetail(response.body)['key'];
-        if (token is String && token.isNotEmpty) {
-          await saveToken(token);
-          return null;
-        }
+        return await _keepIbercivisToken(response);
+      }
+
+      if (response.statusCode == 202) {
+        final body = _decodeMapOrDetail(response.body);
+        final offer = IbercivisAccountLinkOffer(
+          linkTicket: body['link_ticket'] as String,
+          email: body['email'] as String,
+        );
+        if (!await confirmLink(offer)) return IbercivisSignInFailure.declined;
+        final accepted = await http.post(
+          Uri.parse('$authBaseUrl/dj-rest-auth/ibercivis/link/'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'link_ticket': offer.linkTicket,
+            'wording': ibercivisAccountLinkWording,
+          }),
+        ).timeout(const Duration(seconds: 15));
+        if (accepted.statusCode == 200) return await _keepIbercivisToken(accepted);
+        debugPrint('Ibercivis account link refused: ${accepted.statusCode} ${accepted.body}');
+        return IbercivisSignInFailure.failed;
       }
 
       // The backend refuses an address an account here already holds, and says
@@ -358,6 +387,16 @@ class ApiService {
       debugPrint('Ibercivis account login exception: $e');
       return IbercivisSignInFailure.failed;
     }
+  }
+
+  Future<IbercivisSignInFailure?> _keepIbercivisToken(http.Response response) async {
+    final token = _decodeMapOrDetail(response.body)['key'];
+    if (token is String && token.isNotEmpty) {
+      await saveToken(token);
+      return null;
+    }
+    debugPrint('Ibercivis account sign-in answered without a token');
+    return IbercivisSignInFailure.failed;
   }
 
   // Register new user

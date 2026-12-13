@@ -231,7 +231,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ibercivisSeparateAccount =>
-      'Signing in this way with an email address that has no account here creates a new, separate OpenRed account, without the measurements of any account you already have. If an OpenRed account already uses that address, sign in above the way you created it instead: with its password, or with Google.';
+      'Signing in this way with an email address that has no account here creates a new, separate OpenRed account, without the measurements of any account you already have. If an OpenRed account already uses that address, you may be asked to link it to your Ibercivis account; otherwise sign in above the way you created it: with its password, or with Google.';
+
+  @override
+  String get ibercivisLinkTitle => 'Link your OpenRed account?';
+
+  @override
+  String ibercivisLinkBody(String email) {
+    return 'An OpenRed account already uses $email. Link it to your Ibercivis account to sign in to it this way from now on, with all its devices, tracks and measurements.';
+  }
+
+  @override
+  String get ibercivisLinkTerms =>
+      'By linking, you accept OpenRed\'s terms of service and privacy policy.';
+
+  @override
+  String get ibercivisLinkDeclineNote =>
+      'If you decline, nothing changes: you are not signed in, that account stays as it is, and no second account is created.';
+
+  @override
+  String get ibercivisLinkAccept => 'Link my account';
+
+  @override
+  String get ibercivisLinkDecline => 'No, thanks';
 
   @override
   String get snackIbercivisCancelled => 'Ibercivis sign-in cancelled';
@@ -239,6 +261,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get snackIbercivisEmailInUse =>
       'An OpenRed account already uses this email address, so no second one was created. Sign in above the way you created it: with its password, or with Google.';
+
+  @override
+  String get snackIbercivisLinkDeclined =>
+      'Nothing was linked. You can still sign in above with that account\'s password, or with Google.';
 
   @override
   String get snackIbercivisLoginFailed =>
