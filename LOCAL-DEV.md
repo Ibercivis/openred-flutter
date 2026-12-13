@@ -64,8 +64,8 @@ flutter run \
 
 With both, **"Sign in with your Ibercivis account"** appears under the Google button, with the same
 note the web app shows: an address with no account here gets a new and separate OpenRed account, and
-an address that already has one may be offered a link to it. Without them the button is not shown and nothing else
-changes.
+an address that already has one may be offered a link to it. Without them the button is not shown
+and nothing else changes.
 
 What happens when it is pressed:
 
@@ -83,8 +83,8 @@ What happens when it is pressed:
   of a `key`, under the conditions its `LOCAL-DEV.md` lists. The app then asks, in
   `lib/features/auth/ibercivis_account_link_dialog.dart`, and only on **Link my account** posts the
   offer back to `POST /dj-rest-auth/ibercivis/link/` with the version of the text it showed,
-  `ibercivisAccountLinkWording`. Declining posts nothing. The text names the terms of service and the privacy
-  policy without linking them: the app has no page or address for either.
+  `ibercivisAccountLinkWording`. Declining posts nothing. The text names the terms of service and
+  the privacy policy without linking them: the app has no page or address for either.
 
 `android:taskAffinity=""` is gone from `MainActivity`: with it, AppAuth drops the code on its way
 back. The manifest says why.
