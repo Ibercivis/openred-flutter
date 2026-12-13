@@ -31,7 +31,7 @@ void main() {
   /// Redeems [code] against an API that answers each request with [answers], in order.
   Future<IbercivisSignInFailure?> redeem(
     List<http.Response> answers, {
-    required Future<bool> Function(IbercivisAccountLinkOffer) confirmLink,
+    required ConfirmIbercivisAccountLink confirmLink,
   }) {
     final client = MockClient((request) async {
       sent.add(request);

@@ -314,11 +314,10 @@ class ApiService {
   /// Returns `null` when signed in, or an [IbercivisSignInFailure] which the
   /// login screens turn into a message in the person's language.
   ///
-  /// When an OpenRed account already holds the address, the backend may offer
-  /// to link it instead of signing in. [confirmLink] asks the person, and the
-  /// accounts are linked only if it answers true.
+  /// [confirmLink] answers an [IbercivisAccountLinkOffer], if the backend makes
+  /// one, and the accounts are linked only if it answers true.
   Future<IbercivisSignInFailure?> loginWithIbercivisAccount({
-    required Future<bool> Function(IbercivisAccountLinkOffer) confirmLink,
+    required ConfirmIbercivisAccountLink confirmLink,
   }) async {
     final IbercivisAccountCode signIn;
     try {
@@ -335,7 +334,7 @@ class ApiService {
   /// The backend's half of [loginWithIbercivisAccount], from the code onwards.
   Future<IbercivisSignInFailure?> redeemIbercivisAccountCode(
     IbercivisAccountCode signIn, {
-    required Future<bool> Function(IbercivisAccountLinkOffer) confirmLink,
+    required ConfirmIbercivisAccountLink confirmLink,
   }) async {
     try {
       final response = await http.post(

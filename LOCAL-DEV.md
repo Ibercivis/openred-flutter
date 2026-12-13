@@ -83,8 +83,7 @@ What happens when it is pressed:
   of a `key`, under the conditions its `LOCAL-DEV.md` lists. The app then asks, in
   `lib/features/auth/ibercivis_account_link_dialog.dart`, and only on **Link my account** posts the
   offer back to `POST /dj-rest-auth/ibercivis/link/` with the version of the text it showed,
-  `ibercivisAccountLinkWording`. That constant changes with the text, together with the web app's
-  and the API's. Declining posts nothing. The text names the terms of service and the privacy
+  `ibercivisAccountLinkWording`. Declining posts nothing. The text names the terms of service and the privacy
   policy without linking them: the app has no page or address for either.
 
 `android:taskAffinity=""` is gone from `MainActivity`: with it, AppAuth drops the code on its way
@@ -125,11 +124,12 @@ Neither has been exercised.
 
 ## What has been run
 
-`flutter analyze` and `flutter pub get` on 3.38.10. The link step is covered by
-`test/ibercivis_account_link_test.dart` (against a fake API) and
-`test/ibercivis_account_link_dialog_test.dart`, run with Flutter 3.50.1 and not yet on a device. The
-API's half has tests in its own repository,
+`flutter analyze` and `flutter pub get` on 3.38.10. The API's half has tests in its own repository,
 and the service's half in [`Ibercivis/citsci-federation`](https://github.com/Ibercivis/citsci-federation).
+
+The link step is covered by `test/ibercivis_account_link_test.dart`, against a fake API, and
+`test/ibercivis_account_link_dialog_test.dart`. Both ran on Flutter 3.50.1; the step has not been
+run on a device.
 
 The sign-in was run on 8 December 2026, debug build, Flutter 3.38.10, on a Nothing Phone (3a) Pro
 with Android 17 (API 37), against a local stack reached as described above. The button appeared; the

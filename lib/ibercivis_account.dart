@@ -69,7 +69,7 @@ class IbercivisAccountCode {
 /// Somebody closed the browser or declined. Not a failure to report as one.
 class IbercivisAccountCancelled implements Exception {}
 
-/// The version of the wording `IbercivisAccountLinkDialog` shows. The API
+/// The version of the wording `showIbercivisAccountLinkDialog` shows. The API
 /// records it with the acceptance and refuses an acceptance of any other, so it
 /// changes with that text, in the React app and in the API's
 /// `IBERCIVIS_ACCOUNT_LINK_WORDING`, together. The text is a placeholder until
@@ -87,6 +87,9 @@ class IbercivisAccountLinkOffer {
   /// The address of the account that would be linked.
   final String email;
 }
+
+/// Asks the person whether to link the account the offer names. True links it.
+typedef ConfirmIbercivisAccountLink = Future<bool> Function(IbercivisAccountLinkOffer offer);
 
 /// Why an Ibercivis account sign-in did not finish.
 ///
