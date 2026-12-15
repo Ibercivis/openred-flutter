@@ -8,6 +8,7 @@ import '../../config.dart';
 import '../../ibercivis_account.dart';
 import '../../l10n/app_localizations.dart';
 import '../../main.dart';
+import 'ibercivis_account_link_dialog.dart';
 
 SnackBar ibercivisSignInFailureSnackBar(
   AppLocalizations l10n,
@@ -25,6 +26,11 @@ SnackBar ibercivisSignInFailureSnackBar(
       l10n.snackIbercivisEmailInUse,
       Colors.red,
       const Duration(seconds: 8),
+    ),
+    IbercivisSignInFailure.declined => (
+      l10n.snackIbercivisLinkDeclined,
+      Colors.orange,
+      const Duration(seconds: 6),
     ),
     IbercivisSignInFailure.failed => (
       l10n.snackIbercivisLoginFailed,
@@ -142,7 +148,10 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _handleIbercivisLogin() async {
     setState(() => _isLoading = true);
 
-    final failure = await _apiService.loginWithIbercivisAccount();
+    final failure = await _apiService.loginWithIbercivisAccount(
+      confirmLink: (offer) async =>
+          mounted && await showIbercivisAccountLinkDialog(context, offer),
+    );
 
     // This one waits on the system browser, so the screen may be gone by the
     // time it answers.

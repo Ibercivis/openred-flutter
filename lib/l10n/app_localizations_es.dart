@@ -232,7 +232,29 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ibercivisSeparateAccount =>
-      'Iniciar sesión así con un correo que no tenga cuenta aquí crea una cuenta de OpenRed nueva y separada, sin las medidas de ninguna cuenta que ya tengas. Si ya hay una cuenta de OpenRed con ese correo, inicia sesión arriba como la creaste: con su contraseña o con Google.';
+      'Iniciar sesión así con un correo que no tenga cuenta aquí crea una cuenta de OpenRed nueva y separada, sin las medidas de ninguna cuenta que ya tengas. Si ya hay una cuenta de OpenRed con ese correo, puede que se te pida vincularla a tu cuenta Ibercivis; si no, inicia sesión arriba como la creaste: con su contraseña o con Google.';
+
+  @override
+  String get ibercivisLinkTitle => '¿Vincular tu cuenta de OpenRed?';
+
+  @override
+  String ibercivisLinkBody(String email) {
+    return 'Ya hay una cuenta de OpenRed con $email. Vincúlala a tu cuenta Ibercivis para entrar en ella así a partir de ahora, con todos sus dispositivos, tracks y medidas.';
+  }
+
+  @override
+  String get ibercivisLinkTerms =>
+      'Al vincularla aceptas las condiciones de uso y la política de privacidad de OpenRed.';
+
+  @override
+  String get ibercivisLinkDeclineNote =>
+      'Si no aceptas, no cambia nada: no inicias sesión, esa cuenta queda como está y no se crea una segunda.';
+
+  @override
+  String get ibercivisLinkAccept => 'Vincular mi cuenta';
+
+  @override
+  String get ibercivisLinkDecline => 'No, gracias';
 
   @override
   String get snackIbercivisCancelled =>
@@ -241,6 +263,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get snackIbercivisEmailInUse =>
       'Ya hay una cuenta de OpenRed con este correo electrónico, así que no se ha creado una segunda. Inicia sesión arriba como la creaste: con su contraseña o con Google.';
+
+  @override
+  String get snackIbercivisLinkDeclined =>
+      'No se ha vinculado nada. Puedes seguir entrando arriba con la contraseña de esa cuenta o con Google.';
 
   @override
   String get snackIbercivisLoginFailed =>

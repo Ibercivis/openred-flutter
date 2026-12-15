@@ -116,9 +116,21 @@
   ,"snackGoogleLoginFailed": "Google login failed"
   ,"snackGoogleNotSupported": "Google sign-in is not available on this platform"
   ,"continueWithIbercivis": "Sign in with your Ibercivis account"
-  ,"ibercivisSeparateAccount": "Signing in this way with an email address that has no account here creates a new, separate OpenRed account, without the measurements of any account you already have. If an OpenRed account already uses that address, sign in above the way you created it instead: with its password, or with Google."
+  ,"ibercivisSeparateAccount": "Signing in this way with an email address that has no account here creates a new, separate OpenRed account, without the measurements of any account you already have. If an OpenRed account already uses that address, you may be asked to link it to your Ibercivis account; otherwise sign in above the way you created it: with its password, or with Google."
+  ,"ibercivisLinkTitle": "Link your OpenRed account?"
+  ,"ibercivisLinkBody": "An OpenRed account already uses {email}. Link it to your Ibercivis account to sign in to it this way from now on, with all its devices, tracks and measurements."
+  ,"@ibercivisLinkBody": {
+    "placeholders": {
+      "email": {"type": "String"}
+    }
+  }
+  ,"ibercivisLinkTerms": "By linking, you accept OpenRed's terms of service and privacy policy."
+  ,"ibercivisLinkDeclineNote": "If you decline, nothing changes: you are not signed in, that account stays as it is, and no second account is created."
+  ,"ibercivisLinkAccept": "Link my account"
+  ,"ibercivisLinkDecline": "No, thanks"
   ,"snackIbercivisCancelled": "Ibercivis sign-in cancelled"
   ,"snackIbercivisEmailInUse": "An OpenRed account already uses this email address, so no second one was created. Sign in above the way you created it: with its password, or with Google."
+  ,"snackIbercivisLinkDeclined": "Nothing was linked. You can still sign in above with that account's password, or with Google."
   ,"snackIbercivisLoginFailed": "Signing in with your Ibercivis account did not work. Please try again."
   ,"snackLoggedOut": "Logged out successfully"
 
