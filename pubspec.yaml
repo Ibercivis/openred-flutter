@@ -36,6 +36,8 @@ dependencies:
   
   # HTTP client and local storage
   http: ^1.2.2
+  # The version and build number every request to the API names (lib/api_service.dart).
+  package_info_plus: ^9.0.0
   shared_preferences: ^2.3.3
   google_sign_in: ^6.2.2
   # Signing in with an Ibercivis account, in the system browser (lib/ibercivis_account.dart).

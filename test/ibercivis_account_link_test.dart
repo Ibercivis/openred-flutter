@@ -12,6 +12,8 @@ import 'package:open_red/api_service.dart';
 import 'package:open_red/ibercivis_account.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'installed_version.dart';
+
 const code = IbercivisAccountCode(
   code: 'an-authorization-code',
   codeVerifier: 'the-verifier',
@@ -24,6 +26,7 @@ void main() {
   late List<http.Request> sent;
 
   setUp(() {
+    installAsInPubspec();
     SharedPreferences.setMockInitialValues({});
     sent = [];
   });
