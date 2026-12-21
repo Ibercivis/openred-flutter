@@ -231,10 +231,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get continueWithIbercivis => 'Iniciar sesión con tu cuenta Ibercivis';
 
   @override
-  String get ibercivisSeparateAccount =>
-      'Iniciar sesión así con un correo que no tenga cuenta aquí crea una cuenta de OpenRed nueva y separada, sin las medidas de ninguna cuenta que ya tengas. Si ya hay una cuenta de OpenRed con ese correo, puede que se te pida vincularla a tu cuenta Ibercivis; si no, inicia sesión arriba como la creaste: con su contraseña o con Google.';
-
-  @override
   String get ibercivisLinkTitle => '¿Vincular tu cuenta de OpenRed?';
 
   @override

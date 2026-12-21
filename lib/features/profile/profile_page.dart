@@ -36,6 +36,10 @@ class _ProfilePageState extends State<ProfilePage> {
   Map<String, dynamic>? _userData;
   bool _showRegister = false;
 
+  /// True when the server accepts only an Ibercivis account. Then the form
+  /// shows that one button, as the sign-in screen does.
+  bool _ibercivisAccountOnly = false;
+
   final _loginFormKey = GlobalKey<FormState>();
   final _registerFormKey = GlobalKey<FormState>();
 
@@ -50,6 +54,11 @@ class _ProfilePageState extends State<ProfilePage> {
   void initState() {
     super.initState();
     _checkLoginStatus();
+    if (ibercivisAccountEnabled) {
+      _apiService.ibercivisAccountOnly().then((only) {
+        if (mounted) setState(() => _ibercivisAccountOnly = only);
+      });
+    }
   }
 
   Future<void> _checkLoginStatus() async {
@@ -500,109 +509,101 @@ class _ProfilePageState extends State<ProfilePage> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 40),
-            TextFormField(
-              controller: _loginEmailController,
-              decoration: InputDecoration(
-                labelText: l10n.email,
-                border: const OutlineInputBorder(),
-                prefixIcon: const Icon(Icons.email),
-              ),
-              keyboardType: TextInputType.emailAddress,
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return l10n.validationEnterEmail;
-                }
-                if (!value.contains('@')) {
-                  return l10n.validationEnterValidEmail;
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _loginPasswordController,
-              decoration: InputDecoration(
-                labelText: l10n.password,
-                border: const OutlineInputBorder(),
-                prefixIcon: const Icon(Icons.lock),
-              ),
-              obscureText: true,
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return l10n.validationEnterPassword;
-                }
-                if (value.length < 6) {
-                  return l10n.validationPasswordMin(6);
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton(
-                onPressed: _isLoading ? null : _handleLogin,
-                child: _isLoading
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(l10n.login, style: const TextStyle(fontSize: 16)),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                const Expanded(child: Divider()),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Text(
-                    l10n.or,
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                  ),
-                ),
-                const Expanded(child: Divider()),
-              ],
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: OutlinedButton.icon(
-                onPressed: _isLoading ? null : _handleGoogleLogin,
-                icon: const Icon(Icons.account_circle_outlined),
-                label: Text(l10n.continueWithGoogle, style: const TextStyle(fontSize: 16)),
-              ),
-            ),
-            if (ibercivisAccountEnabled) ...[
-              const SizedBox(height: 12),
+            if (_ibercivisAccountOnly)
               SizedBox(
                 width: double.infinity,
                 height: 50,
-                child: OutlinedButton.icon(
+                child: FilledButton.icon(
                   onPressed: _isLoading ? null : _handleIbercivisLogin,
                   icon: const Icon(Icons.badge_outlined),
                   label: Text(l10n.continueWithIbercivis, style: const TextStyle(fontSize: 16)),
                 ),
+              )
+            else ...[
+              TextFormField(
+                controller: _loginEmailController,
+                decoration: InputDecoration(
+                  labelText: l10n.email,
+                  border: const OutlineInputBorder(),
+                  prefixIcon: const Icon(Icons.email),
+                ),
+                keyboardType: TextInputType.emailAddress,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return l10n.validationEnterEmail;
+                  }
+                  if (!value.contains('@')) {
+                    return l10n.validationEnterValidEmail;
+                  }
+                  return null;
+                },
               ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.ibercivisSeparateAccount,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _loginPasswordController,
+                decoration: InputDecoration(
+                  labelText: l10n.password,
+                  border: const OutlineInputBorder(),
+                  prefixIcon: const Icon(Icons.lock),
+                ),
+                obscureText: true,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return l10n.validationEnterPassword;
+                  }
+                  if (value.length < 6) {
+                    return l10n.validationPasswordMin(6);
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton(
+                  onPressed: _isLoading ? null : _handleLogin,
+                  child: _isLoading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(l10n.login, style: const TextStyle(fontSize: 16)),
                 ),
               ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  const Expanded(child: Divider()),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text(
+                      l10n.or,
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    ),
+                  ),
+                  const Expanded(child: Divider()),
+                ],
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: OutlinedButton.icon(
+                  onPressed: _isLoading ? null : _handleGoogleLogin,
+                  icon: const Icon(Icons.account_circle_outlined),
+                  label: Text(l10n.continueWithGoogle, style: const TextStyle(fontSize: 16)),
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextButton(
+                onPressed: () {
+                  setState(() => _showRegister = true);
+                },
+                child: Text(l10n.dontHaveAccountRegister),
+              ),
             ],
-            const SizedBox(height: 16),
-            TextButton(
-              onPressed: () {
-                setState(() => _showRegister = true);
-              },
-              child: Text(l10n.dontHaveAccountRegister),
-            ),
           ],
         ),
       ),

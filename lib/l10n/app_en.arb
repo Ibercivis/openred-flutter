@@ -116,7 +116,6 @@
   ,"snackGoogleLoginFailed": "Google login failed"
   ,"snackGoogleNotSupported": "Google sign-in is not available on this platform"
   ,"continueWithIbercivis": "Sign in with your Ibercivis account"
-  ,"ibercivisSeparateAccount": "Signing in this way with an email address that has no account here creates a new, separate OpenRed account, without the measurements of any account you already have. If an OpenRed account already uses that address, you may be asked to link it to your Ibercivis account; otherwise sign in above the way you created it: with its password, or with Google."
   ,"ibercivisLinkTitle": "Link your OpenRed account?"
   ,"ibercivisLinkBody": "An OpenRed account already uses {email}. Link it to your Ibercivis account to sign in to it this way from now on, with all its devices, tracks and measurements."
   ,"@ibercivisLinkBody": {

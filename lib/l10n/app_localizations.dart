@@ -487,12 +487,6 @@ abstract class AppLocalizations {
   /// **'Sign in with your Ibercivis account'**
   String get continueWithIbercivis;
 
-  /// No description provided for @ibercivisSeparateAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Signing in this way with an email address that has no account here creates a new, separate OpenRed account, without the measurements of any account you already have. If an OpenRed account already uses that address, you may be asked to link it to your Ibercivis account; otherwise sign in above the way you created it: with its password, or with Google.'**
-  String get ibercivisSeparateAccount;
-
   /// No description provided for @ibercivisLinkTitle.
   ///
   /// In en, this message translates to:
