@@ -333,8 +333,9 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  /// The password form, Google, and the Ibercivis button beside them: what the
-  /// screen shows while the server still accepts its own ways in.
+  /// The password form and Google: what the screen shows while the server
+  /// still accepts its own ways in. The Ibercivis button is not among them, so
+  /// before the Cutover the app looks as it does today (ADR-0033).
   List<Widget> _buildOwnWaysIn(AppLocalizations l10n) {
     return [
             TextFormField(
@@ -385,24 +386,6 @@ class _LoginScreenState extends State<LoginScreen> {
               icon: const Icon(Icons.account_circle_outlined),
               label: Text(l10n.continueWithGoogle),
             ),
-            // Signing in with an Ibercivis account, off entirely in a build that
-            // was given no service to reach.
-            if (ibercivisAccountEnabled) ...[
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: _handleIbercivisLogin,
-                icon: const Icon(Icons.badge_outlined),
-                label: Text(l10n.continueWithIbercivis),
-              ),
-              const SizedBox(height: 8),
-              // Before the choice, not after it: an address that already has an
-              // OpenRed account is refused, and one that does not gets a new and
-              // separate account.
-              Text(
-                l10n.ibercivisSeparateAccount,
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-              ),
-            ],
             const SizedBox(height: 24),
             TextButton(
               onPressed: () => setState(() => _showRegister = true),
