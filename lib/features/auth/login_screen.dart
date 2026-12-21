@@ -69,6 +69,20 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
   bool _showRegister = false;
 
+  /// True when the server accepts only an Ibercivis account. Then the screen
+  /// shows that one button, and no password form, Google button or sign-up.
+  bool _ibercivisAccountOnly = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (ibercivisAccountEnabled) {
+      _apiService.ibercivisAccountOnly().then((only) {
+        if (mounted) setState(() => _ibercivisAccountOnly = only);
+      });
+    }
+  }
+
   final _loginFormKey = GlobalKey<FormState>();
   final _registerFormKey = GlobalKey<FormState>();
 
@@ -305,6 +319,24 @@ class _LoginScreenState extends State<LoginScreen> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 36),
+            if (_ibercivisAccountOnly)
+              FilledButton.icon(
+                onPressed: _handleIbercivisLogin,
+                icon: const Icon(Icons.badge_outlined),
+                label: Text(l10n.continueWithIbercivis),
+              )
+            else
+              ..._buildOwnWaysIn(l10n),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The password form, Google, and the Ibercivis button beside them: what the
+  /// screen shows while the server still accepts its own ways in.
+  List<Widget> _buildOwnWaysIn(AppLocalizations l10n) {
+    return [
             TextFormField(
               controller: _loginEmailController,
               decoration: InputDecoration(
@@ -376,10 +408,7 @@ class _LoginScreenState extends State<LoginScreen> {
               onPressed: () => setState(() => _showRegister = true),
               child: Text(l10n.dontHaveAccountRegister),
             ),
-          ],
-        ),
-      ),
-    );
+    ];
   }
 
   Widget _buildRegisterForm(AppLocalizations l10n) {

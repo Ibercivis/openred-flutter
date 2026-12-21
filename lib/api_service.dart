@@ -189,6 +189,23 @@ class ApiService {
     return result;
   }
   
+  /// Whether the server accepts only an Ibercivis account. False when the
+  /// server does not answer, or has no such route: then the app shows the
+  /// ways in it shows today.
+  Future<bool> ibercivisAccountOnly() async {
+    if (useMockApi) return false;
+    try {
+      final response = await http
+          .get(Uri.parse('$authBaseUrl/dj-rest-auth/sign-in-options/'))
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode != 200) return false;
+      final data = jsonDecode(response.body);
+      return data is Map && data['ibercivis_account_only'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   // Login user
   Future<Map<String, dynamic>> login(String email, String password) async {
     if (useMockApi) {
