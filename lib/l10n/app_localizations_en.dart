@@ -230,6 +230,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueWithIbercivis => 'Sign in with your Ibercivis account';
 
   @override
+  String get ibercivisOnlyWayIn =>
+      'If you already have an OpenRed account, sign in with an Ibercivis account at its confirmed email address and you will be asked to link the two, keeping its devices, tracks and measurements. An email address with no account here gets a new OpenRed account.';
+
+  @override
   String get ibercivisLinkTitle => 'Link your OpenRed account?';
 
   @override

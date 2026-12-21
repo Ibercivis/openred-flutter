@@ -116,6 +116,7 @@
   ,"snackGoogleLoginFailed": "Error al iniciar sesión con Google"
   ,"snackGoogleNotSupported": "El inicio de sesión con Google no está disponible en esta plataforma"
   ,"continueWithIbercivis": "Iniciar sesión con tu cuenta Ibercivis"
+  ,"ibercivisOnlyWayIn": "Si ya tienes una cuenta de OpenRed, inicia sesión con una cuenta Ibercivis con su correo electrónico confirmado y se te pedirá vincularlas, con sus dispositivos, tracks y medidas. Un correo sin cuenta aquí recibe una cuenta de OpenRed nueva."
   ,"ibercivisLinkTitle": "¿Vincular tu cuenta de OpenRed?"
   ,"ibercivisLinkBody": "Ya hay una cuenta de OpenRed con {email}. Vincúlala a tu cuenta Ibercivis para entrar en ella así a partir de ahora, con todos sus dispositivos, tracks y medidas."
   ,"ibercivisLinkTerms": "Al vincularla aceptas las condiciones de uso y la política de privacidad de OpenRed."

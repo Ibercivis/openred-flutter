@@ -510,7 +510,7 @@ class _ProfilePageState extends State<ProfilePage> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 40),
-            if (_ibercivisAccountOnly == true)
+            if (_ibercivisAccountOnly == true) ...[
               SizedBox(
                 width: double.infinity,
                 height: 50,
@@ -519,8 +519,16 @@ class _ProfilePageState extends State<ProfilePage> {
                   icon: const Icon(Icons.badge_outlined),
                   label: Text(l10n.continueWithIbercivis, style: const TextStyle(fontSize: 16)),
                 ),
-              )
-            else ...[
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.ibercivisOnlyWayIn,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ] else ...[
               TextFormField(
                 controller: _loginEmailController,
                 decoration: InputDecoration(

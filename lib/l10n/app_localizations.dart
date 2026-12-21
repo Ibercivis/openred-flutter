@@ -487,6 +487,12 @@ abstract class AppLocalizations {
   /// **'Sign in with your Ibercivis account'**
   String get continueWithIbercivis;
 
+  /// No description provided for @ibercivisOnlyWayIn.
+  ///
+  /// In en, this message translates to:
+  /// **'If you already have an OpenRed account, sign in with an Ibercivis account at its confirmed email address and you will be asked to link the two, keeping its devices, tracks and measurements. An email address with no account here gets a new OpenRed account.'**
+  String get ibercivisOnlyWayIn;
+
   /// No description provided for @ibercivisLinkTitle.
   ///
   /// In en, this message translates to:

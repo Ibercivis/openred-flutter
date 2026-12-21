@@ -321,13 +321,18 @@ class _LoginScreenState extends State<LoginScreen> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 36),
-            if (_ibercivisAccountOnly == true)
+            if (_ibercivisAccountOnly == true) ...[
               FilledButton.icon(
                 onPressed: _handleIbercivisLogin,
                 icon: const Icon(Icons.badge_outlined),
                 label: Text(l10n.continueWithIbercivis),
-              )
-            else
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.ibercivisOnlyWayIn,
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+              ),
+            ] else
               ..._buildOwnWaysIn(l10n),
           ],
         ),

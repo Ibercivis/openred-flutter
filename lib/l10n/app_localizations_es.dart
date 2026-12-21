@@ -231,6 +231,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get continueWithIbercivis => 'Iniciar sesión con tu cuenta Ibercivis';
 
   @override
+  String get ibercivisOnlyWayIn =>
+      'Si ya tienes una cuenta de OpenRed, inicia sesión con una cuenta Ibercivis con su correo electrónico confirmado y se te pedirá vincularlas, con sus dispositivos, tracks y medidas. Un correo sin cuenta aquí recibe una cuenta de OpenRed nueva.';
+
+  @override
   String get ibercivisLinkTitle => '¿Vincular tu cuenta de OpenRed?';
 
   @override
