@@ -3,16 +3,28 @@ import 'package:flutter/material.dart';
 import 'l10n/app_localizations.dart';
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart';
 import 'app_locale.dart';
+import 'api_service.dart';
 import 'app_theme.dart';
 import 'config.dart';
+import 'features/auth/login_screen.dart';
 import 'features/auth/splash_screen.dart';
 import 'features/device/device_tab_page.dart';
 import 'features/about/about_page.dart';
 import 'features/map/map_page.dart';
 import 'features/profile/profile_page.dart';
 import 'features/tracks/tracks_page.dart';
+/// The app's one navigator, so that a refusal of the stored token can open the
+/// sign-in screen from whatever screen the person is on.
+final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  ApiService.onStoredTokenRefused = () {
+    appNavigatorKey.currentState?.pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      (_) => false,
+    );
+  };
   MapboxOptions.setAccessToken(Config.mapboxAccessToken);
   await AppLocale.init();
   await AppTheme.init();
@@ -31,6 +43,7 @@ class MyApp extends StatelessWidget {
           valueListenable: AppTheme.mode,
           builder: (context, themeMode, _) {
             return MaterialApp(
+              navigatorKey: appNavigatorKey,
               debugShowCheckedModeBanner: false,
               title: 'Open-red',
               locale: locale,

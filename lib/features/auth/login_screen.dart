@@ -333,9 +333,10 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  /// The password form and Google: what the screen shows while the server
-  /// still accepts its own ways in. The Ibercivis button is not among them, so
-  /// before the Cutover the app looks as it does today (ADR-0033).
+  /// The password form, Google and sign-up: what the screen shows while the
+  /// server still accepts them. The Ibercivis button is not among them, so
+  /// until the server accepts only an Ibercivis account the app looks as it
+  /// always has.
   List<Widget> _buildOwnWaysIn(AppLocalizations l10n) {
     return [
             TextFormField(

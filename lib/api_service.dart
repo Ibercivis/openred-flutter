@@ -54,6 +54,67 @@ class ApiService {
     await prefs.remove(_prefsAuthUserIdKey);
   }
 
+  /// Called after the server refused the stored token and the app forgot it.
+  /// The app root opens the sign-in screen from here. The tracks on the phone
+  /// stay where they are, under the user id they were recorded for.
+  static void Function()? onStoredTokenRefused;
+
+  /// Keeps the token of a sign-in, and the user id the server answers for it.
+  /// The id of an earlier sign-in is dropped first, so it never outlives the
+  /// token it belonged to.
+  Future<void> _keepSignIn(String token) async {
+    await saveToken(token);
+    await removeUserId();
+    await getProfile();
+  }
+
+  /// [response] answered a request sent with `Token [token]`. A 401 there means
+  /// the server no longer accepts that token, for example after it revoked
+  /// every sign-in. A 403 is a refusal of the request, not of the token.
+  ///
+  /// The token is forgotten only while it is still the stored one: a late
+  /// answer about an old token does not sign out whoever signed in since.
+  Future<bool> _forgetIfRefused(
+    http.Response response,
+    String token, {
+    bool notify = true,
+  }) async {
+    if (response.statusCode != 401) return false;
+    if (await getToken() != token) return false;
+    await removeToken();
+    if (notify) onStoredTokenRefused?.call();
+    return true;
+  }
+
+  /// Whether the app can start signed in. False when no token is stored, or
+  /// when the server refuses it, which also forgets it. True when the server
+  /// does not answer: the app starts as usual, because recording in the field
+  /// needs no network.
+  Future<bool> keepsStoredToken() async {
+    final token = await getToken();
+    if (token == null || token.isEmpty) return false;
+    if (useMockApi) return true;
+    try {
+      final response = await http.get(
+        Uri.parse('$authBaseUrl/dj-rest-auth/user/'),
+        headers: {'Authorization': 'Token $token'},
+      ).timeout(const Duration(seconds: 5));
+      if (await _forgetIfRefused(response, token, notify: false)) return false;
+      if (response.statusCode == 200) await _saveUserIdFrom(response.body);
+      return true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  Future<void> _saveUserIdFrom(String body) async {
+    final data = jsonDecode(body);
+    if (data is! Map) return;
+    final idRaw = data['id'] ?? data['pk'];
+    final id = (idRaw is int) ? idRaw : int.tryParse(idRaw?.toString() ?? '');
+    if (id != null) await saveUserId(id);
+  }
+
   /// Returns the stable backend user id for the currently logged-in user.
   /// Uses a cached value when possible; falls back to `getProfile()`.
   Future<int?> getCurrentUserId({bool refresh = false}) async {
@@ -102,6 +163,7 @@ class ApiService {
       var response = await doGet('Bearer $token');
       if (response.statusCode == 401 || response.statusCode == 403) {
         response = await doGet('Token $token');
+        await _forgetIfRefused(response, token);
       }
       return response;
     } catch (e) {
@@ -125,6 +187,7 @@ class ApiService {
     var response = await doDelete('Bearer $token');
     if (response.statusCode == 401 || response.statusCode == 403) {
       response = await doDelete('Token $token');
+      await _forgetIfRefused(response, token);
     }
     return response;
   }
@@ -251,7 +314,7 @@ class ApiService {
         // dj-rest-auth returns token in 'key' field
         final token = data['key'] ?? data['token'];
         if (token != null) {
-          await saveToken(token);
+          await _keepSignIn(token);
           return {'success': true, 'token': token, 'user': data['user']};
         }
       }
@@ -299,7 +362,7 @@ class ApiService {
       if (response.statusCode == 200) {
         final token = data['key'] ?? data['token'];
         if (token != null) {
-          await saveToken(token);
+          await _keepSignIn(token);
           return {'success': true, 'token': token, 'user': data['user']};
         }
         return {
@@ -408,7 +471,7 @@ class ApiService {
   Future<IbercivisSignInFailure?> _keepIbercivisToken(http.Response response) async {
     final token = _decodeMapOrDetail(response.body)['key'];
     if (token is String && token.isNotEmpty) {
-      await saveToken(token);
+      await _keepSignIn(token);
       return null;
     }
     debugPrint('Ibercivis account sign-in answered without a token');
@@ -468,7 +531,7 @@ class ApiService {
       if (response.statusCode == 201 || response.statusCode == 200) {
         final token = data['key'] ?? data['token'] ?? data['access_token'];
         if (token != null) {
-          await saveToken(token);
+          await _keepSignIn(token);
           return {'success': true, 'token': token, 'user': data['user']};
         } else {
           // Success but no token - might need verification
@@ -959,6 +1022,7 @@ class ApiService {
         },
         body: jsonEncode(body),
       ).timeout(const Duration(seconds: 15));
+      await _forgetIfRefused(response, token);
 
       final data = jsonDecode(response.body);
       if (response.statusCode == 201 || response.statusCode == 200) {
@@ -1011,6 +1075,7 @@ class ApiService {
         },
         body: jsonEncode(payload),
       ).timeout(const Duration(seconds: 15));
+      await _forgetIfRefused(response, token);
 
       final data = jsonDecode(response.body);
       if (response.statusCode == 201 || response.statusCode == 200) {
@@ -1105,6 +1170,7 @@ class ApiService {
       if (response.statusCode == 401 || response.statusCode == 403) {
         response = await doPost('Token $token');
         data = decodeBody(response.body);
+        await _forgetIfRefused(response, token);
       }
 
       // Some backends enqueue processing and respond with 202 Accepted.

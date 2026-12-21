@@ -47,7 +47,11 @@ void main() {
     IbercivisAccountLinkOffer? shown;
 
     final failure = await redeem(
-      [http.Response(jsonEncode(offer), 202), http.Response(jsonEncode({'key': 'the-token'}), 200)],
+      [
+        http.Response(jsonEncode(offer), 202),
+        http.Response(jsonEncode({'key': 'the-token'}), 200),
+        http.Response(jsonEncode({'pk': 12}), 200),
+      ],
       confirmLink: (o) async {
         shown = o;
         return true;
@@ -56,12 +60,13 @@ void main() {
 
     expect(failure, isNull);
     expect(shown!.email, 'veteran@openred.invalid');
-    expect(sent.last.url.path, '/dj-rest-auth/ibercivis/link/');
-    expect(jsonDecode(sent.last.body), {
+    expect(sent[1].url.path, '/dj-rest-auth/ibercivis/link/');
+    expect(jsonDecode(sent[1].body), {
       'link_ticket': 'one-answer',
       'wording': ibercivisAccountLinkWording,
     });
     expect(await ApiService().getToken(), 'the-token');
+    expect(await ApiService().getStoredUserId(), 12);
   });
 
   test('declining posts nothing more and signs nobody in', () async {
