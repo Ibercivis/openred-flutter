@@ -69,14 +69,16 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
   bool _showRegister = false;
 
-  /// True when the server accepts only an Ibercivis account. Then the screen
-  /// shows that one button, and no password form, Google button or sign-up.
-  bool _ibercivisAccountOnly = false;
+  /// Whether the server accepts only an Ibercivis account, or null until it
+  /// answers. When it is true, the screen shows that one button, and no
+  /// password form, Google button or sign-up. While it is null the screen
+  /// shows no way in, so nobody starts a sign-up that the server then refuses.
+  bool? _ibercivisAccountOnly = ibercivisAccountEnabled ? null : false;
 
   @override
   void initState() {
     super.initState();
-    if (ibercivisAccountEnabled) {
+    if (_ibercivisAccountOnly == null) {
       _apiService.ibercivisAccountOnly().then((only) {
         if (mounted) setState(() => _ibercivisAccountOnly = only);
       });
@@ -275,7 +277,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: _isLoading
+        child: _isLoading || _ibercivisAccountOnly == null
             ? const Center(child: CircularProgressIndicator())
             : _showRegister
                 ? _buildRegisterForm(l10n)
@@ -319,7 +321,7 @@ class _LoginScreenState extends State<LoginScreen> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 36),
-            if (_ibercivisAccountOnly)
+            if (_ibercivisAccountOnly == true)
               FilledButton.icon(
                 onPressed: _handleIbercivisLogin,
                 icon: const Icon(Icons.badge_outlined),

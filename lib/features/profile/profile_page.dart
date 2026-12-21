@@ -36,9 +36,10 @@ class _ProfilePageState extends State<ProfilePage> {
   Map<String, dynamic>? _userData;
   bool _showRegister = false;
 
-  /// True when the server accepts only an Ibercivis account. Then the form
-  /// shows that one button, as the sign-in screen does.
-  bool _ibercivisAccountOnly = false;
+  /// Whether the server accepts only an Ibercivis account, or null until it
+  /// answers. When it is true, the form shows that one button, as the sign-in
+  /// screen does. While it is null the form is not shown.
+  bool? _ibercivisAccountOnly = ibercivisAccountEnabled ? null : false;
 
   final _loginFormKey = GlobalKey<FormState>();
   final _registerFormKey = GlobalKey<FormState>();
@@ -54,7 +55,7 @@ class _ProfilePageState extends State<ProfilePage> {
   void initState() {
     super.initState();
     _checkLoginStatus();
-    if (ibercivisAccountEnabled) {
+    if (_ibercivisAccountOnly == null) {
       _apiService.ibercivisAccountOnly().then((only) {
         if (mounted) setState(() => _ibercivisAccountOnly = only);
       });
@@ -333,7 +334,7 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final mainContent = _isLoading
+    final mainContent = _isLoading || (!_isLoggedIn && _ibercivisAccountOnly == null)
         ? const Center(child: CircularProgressIndicator())
         : _isLoggedIn
             ? _buildProfileView()
@@ -509,7 +510,7 @@ class _ProfilePageState extends State<ProfilePage> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 40),
-            if (_ibercivisAccountOnly)
+            if (_ibercivisAccountOnly == true)
               SizedBox(
                 width: double.infinity,
                 height: 50,
