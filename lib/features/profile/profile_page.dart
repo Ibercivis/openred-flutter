@@ -62,6 +62,20 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
+  /// A refused password, Google or sign-up attempt may mean that the server
+  /// has accepted only an Ibercivis account since the screen asked, or that
+  /// the screen never got its answer. Then the screen asks again.
+  Future<void> _askWaysInAgain() async {
+    if (!ibercivisAccountEnabled) return;
+    final only = await _apiService.ibercivisAccountOnly();
+    if (only && mounted) {
+      setState(() {
+        _ibercivisAccountOnly = true;
+        _showRegister = false;
+      });
+    }
+  }
+
   Future<void> _checkLoginStatus() async {
     final isLoggedIn = await _apiService.isLoggedIn();
     if (isLoggedIn) {
@@ -115,6 +129,7 @@ class _ProfilePageState extends State<ProfilePage> {
             backgroundColor: Colors.red,
           ),
         );
+        _askWaysInAgain();
       }
     }
   }
@@ -152,6 +167,7 @@ class _ProfilePageState extends State<ProfilePage> {
             backgroundColor: Colors.red,
           ),
         );
+        _askWaysInAgain();
       }
     }
   }
@@ -278,6 +294,7 @@ class _ProfilePageState extends State<ProfilePage> {
               backgroundColor: Colors.red,
             ),
           );
+          _askWaysInAgain();
         }
       }
     } on PlatformException catch (e) {

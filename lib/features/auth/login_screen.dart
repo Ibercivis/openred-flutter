@@ -85,6 +85,20 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  /// A refused password, Google or sign-up attempt may mean that the server
+  /// has accepted only an Ibercivis account since the screen asked, or that
+  /// the screen never got its answer. Then the screen asks again.
+  Future<void> _askWaysInAgain() async {
+    if (!ibercivisAccountEnabled) return;
+    final only = await _apiService.ibercivisAccountOnly();
+    if (only && mounted) {
+      setState(() {
+        _ibercivisAccountOnly = true;
+        _showRegister = false;
+      });
+    }
+  }
+
   final _loginFormKey = GlobalKey<FormState>();
   final _registerFormKey = GlobalKey<FormState>();
 
@@ -133,6 +147,7 @@ class _LoginScreenState extends State<LoginScreen> {
           backgroundColor: Colors.red,
         ),
       );
+      _askWaysInAgain();
     }
   }
 
@@ -158,6 +173,7 @@ class _LoginScreenState extends State<LoginScreen> {
           backgroundColor: Colors.red,
         ),
       );
+      _askWaysInAgain();
     }
   }
 
@@ -245,6 +261,7 @@ class _LoginScreenState extends State<LoginScreen> {
             backgroundColor: Colors.red,
           ),
         );
+        _askWaysInAgain();
       }
     } on PlatformException catch (e) {
       if (!mounted) return;
