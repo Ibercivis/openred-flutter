@@ -53,8 +53,8 @@ first screen, and the first screen is the splash.
 ## Signing in with an Ibercivis account
 
 The Ibercivis citizen science sites share one sign-in service, reached over OpenID Connect. Here it
-is a third way in, beside the email and password and the Google button, and it is off unless both
-of these are given:
+replaces the email and password, the Google button and the sign-up screen once the API accepts
+only an Ibercivis account. It is off unless both of these are given:
 
 ```sh
 flutter run \
@@ -62,10 +62,12 @@ flutter run \
   --dart-define=IBERCIVIS_ACCOUNT_CLIENT_ID=openred
 ```
 
-With both, **"Sign in with your Ibercivis account"** appears under the Google button, with the same
-note the web app shows: an address with no account here gets a new and separate OpenRed account, and
-an address that already has one may be offered a link to it. Without them the button is not shown
-and nothing else changes.
+With both, the sign-in screen asks the API which ways in are open, at
+`GET /dj-rest-auth/sign-in-options/`. The API answers `ibercivis_account_only: true` when its
+`IBERCIVIS_ACCOUNT_ONLY` setting is on. Then the screen shows **"Sign in with your Ibercivis
+account"** alone, with no password form, Google button or sign-up. Any other answer, and no answer
+at all, shows the screen as it always was, without that button. So a build against an API without
+the route behaves as today. Without the two values, the screen never asks.
 
 What happens when it is pressed:
 
@@ -92,9 +94,16 @@ back. The manifest says why.
 **Signing out forgets the `key` and nothing more.** The service's session survives in the system
 browser, so the next sign-in may not ask for a password.
 
-**Registration stays open, and that is a decision.** The sign-up screen still posts to
-`POST /dj-rest-auth/registration/`, and the Google button still creates accounts. Closing either is
-a separate change, made once this sign-in has shipped.
+**When the API stops accepting the stored `key`, the app signs out.** This happens when the API's
+`end_every_sign_in` command deletes every token. A request sent with `Token <key>` then answers 401.
+The app forgets the `key` and the stored user id, and opens the sign-in screen from whatever screen
+is open. A 403 refuses one request and signs nobody out. At launch the app asks
+`GET /dj-rest-auth/user/` once, for up to five seconds. With no answer it starts signed in as
+before, because recording needs no network. Tracks on the phone stay in `tracks/<user id>/`: the
+same person signing in again gets the same user id, and finds them there.
+
+**Every sign-in stores the user id the API answers.** It drops the id of the previous sign-in
+first, so an id never outlives its `key`.
 
 ## Reaching a local stack from a device or emulator
 
@@ -128,8 +137,9 @@ Neither has been exercised.
 and the service's half in [`Ibercivis/citsci-federation`](https://github.com/Ibercivis/citsci-federation).
 
 The link step is covered by `test/ibercivis_account_link_test.dart`, against a fake API, and
-`test/ibercivis_account_link_dialog_test.dart`. Both ran on Flutter 3.50.1; the step has not been
-run on a device.
+`test/ibercivis_account_link_dialog_test.dart`. The ways in and the refused `key` are covered by
+`test/stored_token_test.dart`. All three run on Flutter 3.38.10. Neither the link step nor the
+refused `key` has been run on a device.
 
 The sign-in was run on 8 December 2026, debug build, Flutter 3.38.10, on a Nothing Phone (3a) Pro
 with Android 17 (API 37), against a local stack reached as described above. The button appeared; the

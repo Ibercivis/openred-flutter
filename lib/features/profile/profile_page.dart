@@ -36,6 +36,11 @@ class _ProfilePageState extends State<ProfilePage> {
   Map<String, dynamic>? _userData;
   bool _showRegister = false;
 
+  /// Whether the server accepts only an Ibercivis account, or null until it
+  /// answers. When it is true, the form shows that one button, as the sign-in
+  /// screen does. While it is null the form is not shown.
+  bool? _ibercivisAccountOnly = ibercivisAccountEnabled ? null : false;
+
   final _loginFormKey = GlobalKey<FormState>();
   final _registerFormKey = GlobalKey<FormState>();
 
@@ -50,6 +55,25 @@ class _ProfilePageState extends State<ProfilePage> {
   void initState() {
     super.initState();
     _checkLoginStatus();
+    if (_ibercivisAccountOnly == null) {
+      _apiService.ibercivisAccountOnly().then((only) {
+        if (mounted) setState(() => _ibercivisAccountOnly = only);
+      });
+    }
+  }
+
+  /// A refused password, Google or sign-up attempt may mean that the server
+  /// has accepted only an Ibercivis account since the screen asked, or that
+  /// the screen never got its answer. Then the screen asks again.
+  Future<void> _askWaysInAgain() async {
+    if (!ibercivisAccountEnabled) return;
+    final only = await _apiService.ibercivisAccountOnly();
+    if (only && mounted) {
+      setState(() {
+        _ibercivisAccountOnly = true;
+        _showRegister = false;
+      });
+    }
   }
 
   Future<void> _checkLoginStatus() async {
@@ -105,6 +129,7 @@ class _ProfilePageState extends State<ProfilePage> {
             backgroundColor: Colors.red,
           ),
         );
+        _askWaysInAgain();
       }
     }
   }
@@ -142,6 +167,7 @@ class _ProfilePageState extends State<ProfilePage> {
             backgroundColor: Colors.red,
           ),
         );
+        _askWaysInAgain();
       }
     }
   }
@@ -268,6 +294,7 @@ class _ProfilePageState extends State<ProfilePage> {
               backgroundColor: Colors.red,
             ),
           );
+          _askWaysInAgain();
         }
       }
     } on PlatformException catch (e) {
@@ -324,7 +351,7 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final mainContent = _isLoading
+    final mainContent = _isLoading || (!_isLoggedIn && _ibercivisAccountOnly == null)
         ? const Center(child: CircularProgressIndicator())
         : _isLoggedIn
             ? _buildProfileView()
@@ -500,88 +527,11 @@ class _ProfilePageState extends State<ProfilePage> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 40),
-            TextFormField(
-              controller: _loginEmailController,
-              decoration: InputDecoration(
-                labelText: l10n.email,
-                border: const OutlineInputBorder(),
-                prefixIcon: const Icon(Icons.email),
-              ),
-              keyboardType: TextInputType.emailAddress,
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return l10n.validationEnterEmail;
-                }
-                if (!value.contains('@')) {
-                  return l10n.validationEnterValidEmail;
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _loginPasswordController,
-              decoration: InputDecoration(
-                labelText: l10n.password,
-                border: const OutlineInputBorder(),
-                prefixIcon: const Icon(Icons.lock),
-              ),
-              obscureText: true,
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return l10n.validationEnterPassword;
-                }
-                if (value.length < 6) {
-                  return l10n.validationPasswordMin(6);
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton(
-                onPressed: _isLoading ? null : _handleLogin,
-                child: _isLoading
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(l10n.login, style: const TextStyle(fontSize: 16)),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                const Expanded(child: Divider()),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Text(
-                    l10n.or,
-                    style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                  ),
-                ),
-                const Expanded(child: Divider()),
-              ],
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: OutlinedButton.icon(
-                onPressed: _isLoading ? null : _handleGoogleLogin,
-                icon: const Icon(Icons.account_circle_outlined),
-                label: Text(l10n.continueWithGoogle, style: const TextStyle(fontSize: 16)),
-              ),
-            ),
-            if (ibercivisAccountEnabled) ...[
-              const SizedBox(height: 12),
+            if (_ibercivisAccountOnly == true) ...[
               SizedBox(
                 width: double.infinity,
                 height: 50,
-                child: OutlinedButton.icon(
+                child: FilledButton.icon(
                   onPressed: _isLoading ? null : _handleIbercivisLogin,
                   icon: const Icon(Icons.badge_outlined),
                   label: Text(l10n.continueWithIbercivis, style: const TextStyle(fontSize: 16)),
@@ -589,20 +539,97 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
               const SizedBox(height: 8),
               Text(
-                l10n.ibercivisSeparateAccount,
+                l10n.ibercivisOnlyWayIn,
                 style: TextStyle(
                   fontSize: 12,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
+            ] else ...[
+              TextFormField(
+                controller: _loginEmailController,
+                decoration: InputDecoration(
+                  labelText: l10n.email,
+                  border: const OutlineInputBorder(),
+                  prefixIcon: const Icon(Icons.email),
+                ),
+                keyboardType: TextInputType.emailAddress,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return l10n.validationEnterEmail;
+                  }
+                  if (!value.contains('@')) {
+                    return l10n.validationEnterValidEmail;
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _loginPasswordController,
+                decoration: InputDecoration(
+                  labelText: l10n.password,
+                  border: const OutlineInputBorder(),
+                  prefixIcon: const Icon(Icons.lock),
+                ),
+                obscureText: true,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return l10n.validationEnterPassword;
+                  }
+                  if (value.length < 6) {
+                    return l10n.validationPasswordMin(6);
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton(
+                  onPressed: _isLoading ? null : _handleLogin,
+                  child: _isLoading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(l10n.login, style: const TextStyle(fontSize: 16)),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  const Expanded(child: Divider()),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text(
+                      l10n.or,
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    ),
+                  ),
+                  const Expanded(child: Divider()),
+                ],
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: OutlinedButton.icon(
+                  onPressed: _isLoading ? null : _handleGoogleLogin,
+                  icon: const Icon(Icons.account_circle_outlined),
+                  label: Text(l10n.continueWithGoogle, style: const TextStyle(fontSize: 16)),
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextButton(
+                onPressed: () {
+                  setState(() => _showRegister = true);
+                },
+                child: Text(l10n.dontHaveAccountRegister),
+              ),
             ],
-            const SizedBox(height: 16),
-            TextButton(
-              onPressed: () {
-                setState(() => _showRegister = true);
-              },
-              child: Text(l10n.dontHaveAccountRegister),
-            ),
           ],
         ),
       ),

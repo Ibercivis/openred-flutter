@@ -69,6 +69,36 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
   bool _showRegister = false;
 
+  /// Whether the server accepts only an Ibercivis account, or null until it
+  /// answers. When it is true, the screen shows that one button, and no
+  /// password form, Google button or sign-up. While it is null the screen
+  /// shows no way in, so nobody starts a sign-up that the server then refuses.
+  bool? _ibercivisAccountOnly = ibercivisAccountEnabled ? null : false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_ibercivisAccountOnly == null) {
+      _apiService.ibercivisAccountOnly().then((only) {
+        if (mounted) setState(() => _ibercivisAccountOnly = only);
+      });
+    }
+  }
+
+  /// A refused password, Google or sign-up attempt may mean that the server
+  /// has accepted only an Ibercivis account since the screen asked, or that
+  /// the screen never got its answer. Then the screen asks again.
+  Future<void> _askWaysInAgain() async {
+    if (!ibercivisAccountEnabled) return;
+    final only = await _apiService.ibercivisAccountOnly();
+    if (only && mounted) {
+      setState(() {
+        _ibercivisAccountOnly = true;
+        _showRegister = false;
+      });
+    }
+  }
+
   final _loginFormKey = GlobalKey<FormState>();
   final _registerFormKey = GlobalKey<FormState>();
 
@@ -117,6 +147,7 @@ class _LoginScreenState extends State<LoginScreen> {
           backgroundColor: Colors.red,
         ),
       );
+      _askWaysInAgain();
     }
   }
 
@@ -142,6 +173,7 @@ class _LoginScreenState extends State<LoginScreen> {
           backgroundColor: Colors.red,
         ),
       );
+      _askWaysInAgain();
     }
   }
 
@@ -229,6 +261,7 @@ class _LoginScreenState extends State<LoginScreen> {
             backgroundColor: Colors.red,
           ),
         );
+        _askWaysInAgain();
       }
     } on PlatformException catch (e) {
       if (!mounted) return;
@@ -261,7 +294,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: _isLoading
+        child: _isLoading || _ibercivisAccountOnly == null
             ? const Center(child: CircularProgressIndicator())
             : _showRegister
                 ? _buildRegisterForm(l10n)
@@ -305,6 +338,31 @@ class _LoginScreenState extends State<LoginScreen> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 36),
+            if (_ibercivisAccountOnly == true) ...[
+              FilledButton.icon(
+                onPressed: _handleIbercivisLogin,
+                icon: const Icon(Icons.badge_outlined),
+                label: Text(l10n.continueWithIbercivis),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.ibercivisOnlyWayIn,
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+              ),
+            ] else
+              ..._buildOwnWaysIn(l10n),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The password form, Google and sign-up: what the screen shows while the
+  /// server still accepts them. The Ibercivis button is not among them, so
+  /// until the server accepts only an Ibercivis account the app looks as it
+  /// always has.
+  List<Widget> _buildOwnWaysIn(AppLocalizations l10n) {
+    return [
             TextFormField(
               controller: _loginEmailController,
               decoration: InputDecoration(
@@ -353,33 +411,12 @@ class _LoginScreenState extends State<LoginScreen> {
               icon: const Icon(Icons.account_circle_outlined),
               label: Text(l10n.continueWithGoogle),
             ),
-            // Signing in with an Ibercivis account, off entirely in a build that
-            // was given no service to reach.
-            if (ibercivisAccountEnabled) ...[
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: _handleIbercivisLogin,
-                icon: const Icon(Icons.badge_outlined),
-                label: Text(l10n.continueWithIbercivis),
-              ),
-              const SizedBox(height: 8),
-              // Before the choice, not after it: an address that already has an
-              // OpenRed account is refused, and one that does not gets a new and
-              // separate account.
-              Text(
-                l10n.ibercivisSeparateAccount,
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-              ),
-            ],
             const SizedBox(height: 24),
             TextButton(
               onPressed: () => setState(() => _showRegister = true),
               child: Text(l10n.dontHaveAccountRegister),
             ),
-          ],
-        ),
-      ),
-    );
+    ];
   }
 
   Widget _buildRegisterForm(AppLocalizations l10n) {

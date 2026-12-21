@@ -36,10 +36,12 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> _checkAuth() async {
-    final isLoggedIn = await ApiService().isLoggedIn();
-
-    // Ensure at least a short splash is visible.
-    await Future.delayed(const Duration(milliseconds: 1200));
+    // At least a short splash is visible, and the check of the stored token
+    // runs during it.
+    final (isLoggedIn, _) = await (
+      ApiService().keepsStoredToken(),
+      Future.delayed(const Duration(milliseconds: 1200)),
+    ).wait;
 
     if (!mounted) return;
 
