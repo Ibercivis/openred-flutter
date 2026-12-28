@@ -87,9 +87,9 @@ void main() {
           await tester.pump(const Duration(seconds: 1));
         });
 
-    http.Response Function(http.Request) withMinimum(int build) =>
+    http.Response Function(http.Request) withMinimum(int build, {String? page = downloadPage}) =>
         (request) => request.url.path == '/api/minimum-app-build/'
-            ? minimum(build)
+            ? minimum(build, page: page)
             : http.Response('Not found', 404);
 
     testWidgets('too old a build stops at the message to update', (tester) async {
@@ -104,13 +104,22 @@ void main() {
       await launch(tester, withMinimum(10));
 
       expect(find.text('Open the download page'), findsOneWidget);
+      expect(find.textContaining('from the OpenRed download page'), findsOneWidget);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+    testWidgets('with no download page, Android is sent to the store alone', (tester) async {
+      await launch(tester, withMinimum(10, page: ''));
+
+      expect(find.textContaining('in the app store'), findsOneWidget);
+      expect(find.textContaining('download page'), findsNothing);
     }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
     testWidgets('an iPhone is not sent to a page that only has the Android app', (tester) async {
       await launch(tester, withMinimum(10));
 
       expect(find.byType(UpdateRequiredScreen), findsOneWidget);
-      expect(find.text('Open the download page'), findsNothing);
+      expect(find.textContaining('in the app store'), findsOneWidget);
+      expect(find.textContaining('download page'), findsNothing);
     }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
     testWidgets('a signed-in user stops there too, and stays signed in', (tester) async {

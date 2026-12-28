@@ -586,8 +586,14 @@ abstract class AppLocalizations {
   /// No description provided for @updateRequiredBody.
   ///
   /// In en, this message translates to:
-  /// **'This version of the app no longer works with OpenRed. Update it from where you installed it: the app store or the OpenRed download page.'**
+  /// **'This version of the app no longer works with OpenRed. Update it in the app store.'**
   String get updateRequiredBody;
+
+  /// No description provided for @updateRequiredFromPage.
+  ///
+  /// In en, this message translates to:
+  /// **'If you installed it from the OpenRed download page, update it from there.'**
+  String get updateRequiredFromPage;
 
   /// No description provided for @updateRequiredKeepTracks.
   ///

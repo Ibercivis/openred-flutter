@@ -54,6 +54,8 @@ class UpdateRequiredScreen extends StatelessWidget {
                 Text(l10n.updateRequiredKeepTracks, textAlign: TextAlign.center),
                 if (page != null) ...[
                   const SizedBox(height: 32),
+                  Text(l10n.updateRequiredFromPage, textAlign: TextAlign.center),
+                  const SizedBox(height: 16),
                   FilledButton.icon(
                     onPressed: () => _openDownloadPage(context, page),
                     icon: const Icon(Icons.open_in_new),

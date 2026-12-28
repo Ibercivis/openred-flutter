@@ -293,7 +293,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get updateRequiredBody =>
-      'Esta versión de la app ya no funciona con OpenRed. Actualízala desde donde la instalaste: la tienda de aplicaciones o la página de descarga de OpenRed.';
+      'Esta versión de la app ya no funciona con OpenRed. Actualízala en la tienda de aplicaciones.';
+
+  @override
+  String get updateRequiredFromPage =>
+      'Si la instalaste desde la página de descarga de OpenRed, actualízala desde allí.';
 
   @override
   String get updateRequiredKeepTracks =>
