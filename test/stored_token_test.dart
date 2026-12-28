@@ -57,6 +57,23 @@ void main() {
     expect(refusalsTold, 1);
   });
 
+  test('a refused token is kept while a recording is not saved, and forgotten afterwards', () async {
+    var unsaved = true;
+    bool hasUnsavedRecording() => unsaved;
+    ApiService.unsavedRecordingChecks.add(hasUnsavedRecording);
+    addTearDown(() => ApiService.unsavedRecordingChecks.remove(hasUnsavedRecording));
+
+    await against(invalidToken, () => ApiService().getMyTracks());
+    expect(await ApiService().getToken(), 'old-token');
+    expect(await ApiService().getStoredUserId(), 7);
+    expect(refusalsTold, 0);
+
+    unsaved = false;
+    await against(invalidToken, () => ApiService().getMyTracks());
+    expect(await ApiService().getToken(), isNull);
+    expect(refusalsTold, 1);
+  });
+
   test('a 403 refuses the request, not the token', () async {
     await against(
       (_) => http.Response(jsonEncode({'detail': 'You do not have permission.'}), 403),

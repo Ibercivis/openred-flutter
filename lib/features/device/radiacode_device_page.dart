@@ -151,9 +151,12 @@ class _RadiacodeDevicePageState extends State<RadiacodeDevicePage>
     unawaited(_refreshTrackingAuth());
   }
 
+  bool _hasUnsavedRecording() => _isRecording || _recordedPoints.isNotEmpty;
+
   @override
   void initState() {
     super.initState();
+    ApiService.unsavedRecordingChecks.add(_hasUnsavedRecording);
 
     WidgetsBinding.instance.addObserver(this);
     widget.activeTabIndex?.addListener(_handleActiveTabChanged);
@@ -258,6 +261,7 @@ class _RadiacodeDevicePageState extends State<RadiacodeDevicePage>
 
   @override
   void dispose() {
+    ApiService.unsavedRecordingChecks.remove(_hasUnsavedRecording);
     WidgetsBinding.instance.removeObserver(this);
     widget.activeTabIndex?.removeListener(_handleActiveTabChanged);
     _connectionStateSubscription?.cancel();

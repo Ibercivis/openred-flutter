@@ -88,9 +88,12 @@ class _OppleLm3DevicePageState extends State<OppleLm3DevicePage>
     unawaited(_refreshTrackingAuth());
   }
 
+  bool _hasUnsavedRecording() => _isRecording || _recordedPoints.isNotEmpty;
+
   @override
   void initState() {
     super.initState();
+    ApiService.unsavedRecordingChecks.add(_hasUnsavedRecording);
     _recPulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
@@ -108,6 +111,7 @@ class _OppleLm3DevicePageState extends State<OppleLm3DevicePage>
 
   @override
   void dispose() {
+    ApiService.unsavedRecordingChecks.remove(_hasUnsavedRecording);
     widget.activeTabIndex?.removeListener(_handleActiveTabChanged);
 
     _recordingTimer?.cancel();

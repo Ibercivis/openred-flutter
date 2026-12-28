@@ -91,6 +91,11 @@ class ApiService {
   /// stay where they are, under the user id they were recorded for.
   static void Function()? onStoredTokenRefused;
 
+  /// Each device page on screen adds a check that says whether it has recorded
+  /// points that are in no file yet. Leaving the page loses them, and saving
+  /// them needs the stored user id.
+  static final Set<bool Function()> unsavedRecordingChecks = {};
+
   /// Keeps the token of a sign-in, and the user id the server answers for it.
   /// The id of an earlier sign-in is dropped first, so it never outlives the
   /// token it belonged to.
@@ -106,6 +111,9 @@ class ApiService {
   ///
   /// The token is forgotten only while it is still the stored one: a late
   /// answer about an old token does not sign out whoever signed in since.
+  ///
+  /// It is also kept while a recording is not saved. The next request after the
+  /// recording is saved or discarded is refused again, and forgets it then.
   Future<bool> _forgetIfRefused(
     http.Response response,
     String token, {
@@ -113,6 +121,7 @@ class ApiService {
   }) async {
     if (response.statusCode != 401) return false;
     if (await getToken() != token) return false;
+    if (unsavedRecordingChecks.any((hasUnsaved) => hasUnsaved())) return false;
     await removeToken();
     if (notify) onStoredTokenRefused?.call();
     return true;

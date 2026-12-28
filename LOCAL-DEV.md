@@ -88,7 +88,8 @@ What happens when it is pressed:
   of a `key`, under the conditions its `LOCAL-DEV.md` lists. The app then asks, in
   `lib/features/auth/ibercivis_account_link_dialog.dart`, and only on **Link my account** posts the
   offer back to `POST /dj-rest-auth/ibercivis/link/` with the version of the text it showed,
-  `ibercivisAccountLinkWording`. Declining posts nothing. The text names the terms of service and
+  `ibercivisAccountLinkWording`. Declining posts nothing. A published build keeps
+  sending its version, so the API has to keep accepting it. The text names the terms of service and
   the privacy policy without linking them: the app has no page or address for either.
 
 `android:taskAffinity=""` is gone from `MainActivity`: with it, AppAuth drops the code on its way
@@ -104,6 +105,10 @@ is open. A 403 refuses one request and signs nobody out. At launch the app asks
 `GET /dj-rest-auth/user/` once, for up to five seconds. With no answer it starts signed in as
 before, because recording needs no network. Tracks on the phone stay in `tracks/<user id>/`: the
 same person signing in again gets the same user id, and finds them there.
+
+**A recording that is not saved delays that.** Leaving the device page loses its points. So the app
+keeps the refused `key` while a device page has points that are in no file. The next request after
+the recording is saved or discarded is refused too, and signs the app out.
 
 **Every sign-in stores the user id the API answers.** It drops the id of the previous sign-in
 first, so an id never outlives its `key`.
