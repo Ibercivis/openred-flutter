@@ -199,7 +199,7 @@ class _ProfilePageState extends State<ProfilePage> {
       ibercivisSignInFailureSnackBar(
         l10n,
         failure,
-        onlyWayIn: options.ibercivisAccountOnly,
+        ibercivisAccountOnly: options.ibercivisAccountOnly,
       ),
     );
   }

@@ -137,7 +137,7 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(builder: (context) {
           final bar = ibercivisSignInFailureSnackBar(
-            AppLocalizations.of(context), failure, onlyWayIn: only,
+            AppLocalizations.of(context), failure, ibercivisAccountOnly: only,
           );
           text = (bar.content as Text).data!;
           return const SizedBox();

@@ -10,12 +10,12 @@ import '../../l10n/app_localizations.dart';
 import '../../main.dart';
 import 'ibercivis_account_link_dialog.dart';
 
-/// [onlyWayIn]: the server accepts only an Ibercivis account, so the message
+/// [ibercivisAccountOnly]: as in [SignInOptions]. When it is true, the message
 /// names no password and no Google.
 SnackBar ibercivisSignInFailureSnackBar(
   AppLocalizations l10n,
   IbercivisSignInFailure failure, {
-  required bool onlyWayIn,
+  required bool ibercivisAccountOnly,
 }) {
   final (message, color, duration) = switch (failure) {
     IbercivisSignInFailure.cancelled => (
@@ -26,14 +26,14 @@ SnackBar ibercivisSignInFailureSnackBar(
     // Long enough to be read: this is where somebody who already has an
     // OpenRed account with that address is told what to do instead.
     IbercivisSignInFailure.emailInUse => (
-      onlyWayIn
+      ibercivisAccountOnly
           ? l10n.snackIbercivisCannotLink
           : l10n.snackIbercivisEmailInUse,
       Colors.red,
       const Duration(seconds: 8),
     ),
     IbercivisSignInFailure.declined => (
-      onlyWayIn
+      ibercivisAccountOnly
           ? l10n.snackIbercivisLinkDeclinedOnlyWayIn
           : l10n.snackIbercivisLinkDeclined,
       Colors.orange,
@@ -232,7 +232,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ibercivisSignInFailureSnackBar(
         AppLocalizations.of(context),
         failure,
-        onlyWayIn: options.ibercivisAccountOnly,
+        ibercivisAccountOnly: options.ibercivisAccountOnly,
       ),
     );
   }
