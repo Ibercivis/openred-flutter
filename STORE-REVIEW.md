@@ -1,7 +1,7 @@
 # Notes for the App Store and Google Play reviewers
 
 Paste the text below in the review notes of the first release that has the sign-in with an
-Ibercivis account. Fill in the two accounts. **Never commit their passwords.**
+Ibercivis account. **Never commit the passwords of the two accounts.**
 
 Before you submit the release, do these things:
 
@@ -19,6 +19,8 @@ Before you submit the release, do these things:
 - Open the download page and download the APK from it. Its address is `download_url` in the answer of
   `GET /api/minimum-app-build/`, and the "Update OpenRed" screen sends people there. If it is empty,
   that screen names only the app store.
+- After you paste the text in each store, replace the four `[FILL IN: ...]` values at its end. Then
+  search the review notes for `FILL IN`, and submit only if you find none.
 
 ---
 
@@ -43,6 +45,6 @@ The gesture is for our team, which tests the sign-in before the change. It opens
 At launch, the app also asks our server for the oldest build it accepts. An older build shows a
 message to update. No build is refused today.
 
-- Account for the email and password: [address], [password]
-- Ibercivis account for the hidden gesture: [address], [password]. Its address has no OpenRed
-  account, because the server refuses an address that has one until the day of the change.
+- Account for the email and password: [FILL IN: address], [FILL IN: password]
+- Ibercivis account for the hidden gesture: [FILL IN: address], [FILL IN: password]. Its address has
+  no OpenRed account, because the server refuses an address that has one until the day of the change.
