@@ -133,11 +133,11 @@ void main() {
   });
 
   group('at launch', () {
-    test('a refused token starts signed out, and the splash opens the sign-in itself', () async {
+    test('a refused token starts signed out, and the splash forgets it', () async {
       final signedIn = await against(invalidToken, () => ApiService().keepsStoredToken());
 
       expect(signedIn, isFalse);
-      expect(await ApiService().getToken(), isNull);
+      expect(await ApiService().getToken(), 'old-token');
       expect(refusalsTold, 0);
     });
 

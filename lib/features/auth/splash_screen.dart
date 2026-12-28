@@ -55,6 +55,8 @@ class _SplashScreenState extends State<SplashScreen>
         MaterialPageRoute(builder: (_) => const MainScreen()),
       );
     } else {
+      await ApiService().removeToken();
+      if (!mounted) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const LoginScreen()),
       );

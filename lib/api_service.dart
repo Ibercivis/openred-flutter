@@ -125,23 +125,19 @@ class ApiService {
   ///
   /// It is also kept while a recording is not saved. The next request after the
   /// recording is saved or discarded is refused again, and forgets it then.
-  Future<bool> _forgetIfRefused(
-    http.Response response,
-    String token, {
-    bool notify = true,
-  }) async {
-    if (response.statusCode != 401) return false;
-    if (await getToken() != token) return false;
-    if (unsavedRecordingChecks.any((hasUnsaved) => hasUnsaved())) return false;
+  Future<void> _forgetIfRefused(http.Response response, String token) async {
+    if (response.statusCode != 401) return;
+    if (await getToken() != token) return;
+    if (unsavedRecordingChecks.any((hasUnsaved) => hasUnsaved())) return;
     await removeToken();
-    if (notify) onStoredTokenRefused?.call();
-    return true;
+    onStoredTokenRefused?.call();
   }
 
   /// Whether the app can start signed in. False when no token is stored, or
-  /// when the server refuses it, which also forgets it. True when the server
-  /// does not answer: the app starts as usual, because recording in the field
-  /// needs no network.
+  /// when the server refuses it. The splash forgets a refused token, and only
+  /// if this build can go on: one that has to update keeps it. True when the
+  /// server does not answer: the app starts as usual, because recording in the
+  /// field needs no network.
   Future<bool> keepsStoredToken() async {
     final token = await getToken();
     if (token == null || token.isEmpty) return false;
@@ -151,7 +147,7 @@ class ApiService {
         Uri.parse('$authBaseUrl/dj-rest-auth/user/'),
         headers: await _apiHeaders({'Authorization': 'Token $token'}),
       ).timeout(const Duration(seconds: 5));
-      if (await _forgetIfRefused(response, token, notify: false)) return false;
+      if (response.statusCode == 401) return false;
       if (response.statusCode == 200) await _saveUserIdFrom(response.body);
       return true;
     } catch (_) {

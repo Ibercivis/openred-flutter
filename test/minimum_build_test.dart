@@ -116,10 +116,31 @@ void main() {
     testWidgets('a signed-in user stops there too, and stays signed in', (tester) async {
       SharedPreferences.setMockInitialValues({'auth_token': 'a-stored-token', 'auth_user_id': 7});
 
-      await launch(tester, withMinimum(10));
+      await launch(
+        tester,
+        (request) => request.url.path == '/api/minimum-app-build/'
+            ? minimum(10)
+            : http.Response(jsonEncode({'detail': 'Token no válido.'}), 401),
+      );
 
       expect(find.byType(UpdateRequiredScreen), findsOneWidget);
+      expect(await ApiService().getToken(), 'a-stored-token');
       expect(await ApiService().getStoredUserId(), 7);
+    });
+
+    testWidgets('a refused token opens the sign-in screen, and is forgotten', (tester) async {
+      SharedPreferences.setMockInitialValues({'auth_token': 'a-stored-token', 'auth_user_id': 7});
+
+      await launch(
+        tester,
+        (request) => request.url.path == '/dj-rest-auth/user/'
+            ? http.Response(jsonEncode({'detail': 'Token no válido.'}), 401)
+            : http.Response('Not found', 404),
+      );
+
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(await ApiService().getToken(), isNull);
+      expect(await ApiService().getStoredUserId(), isNull);
     });
 
     testWidgets('a build that is new enough starts', (tester) async {
