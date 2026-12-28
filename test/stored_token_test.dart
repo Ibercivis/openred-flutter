@@ -35,8 +35,9 @@ void main() {
     return http.runWithClient(body, () => client);
   }
 
+  // The API answers in Spanish, whatever the language of the phone.
   http.Response invalidToken(http.Request _) =>
-      http.Response(jsonEncode({'detail': 'Invalid token.'}), 401);
+      http.Response(jsonEncode({'detail': 'Token no válido.'}), 401);
 
   test('a refused token is forgotten with the user id, and the app is told', () async {
     await against(invalidToken, () => ApiService().getMyTracks());
@@ -72,6 +73,17 @@ void main() {
     await against(invalidToken, () => ApiService().getMyTracks());
     expect(await ApiService().getToken(), isNull);
     expect(refusalsTold, 1);
+  });
+
+  test('a track list refused during a recording asks to sign in, and reports no network error', () async {
+    bool hasUnsavedRecording() => true;
+    ApiService.unsavedRecordingChecks.add(hasUnsavedRecording);
+    addTearDown(() => ApiService.unsavedRecordingChecks.remove(hasUnsavedRecording));
+
+    final result = await against(invalidToken, () => ApiService().getTracks());
+
+    expect(result, {'success': false, 'message': 'Unauthorized'});
+    expect(await ApiService().getToken(), 'old-token');
   });
 
   test('a 403 refuses the request, not the token', () async {

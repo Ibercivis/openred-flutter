@@ -25,6 +25,17 @@ class RequiredUpdate {
   final Uri? downloadPage;
 }
 
+/// The server answered 401. Told apart by the status, because the API writes
+/// [detail] in Spanish.
+class _TokenRefused implements Exception {
+  const _TokenRefused(this.detail);
+
+  final String detail;
+
+  @override
+  String toString() => 'Exception: $detail';
+}
+
 class ApiService {
   static String get baseUrl => Config.apiBaseUrl;
   static String get authBaseUrl => Config.authBaseUrl;
@@ -255,7 +266,9 @@ class ApiService {
       final response = await _authorizedGet(uri, token: token);
       if (response.statusCode != 200) {
         final data = _decodeMapOrDetail(response.body);
-        throw Exception(data['detail'] ?? 'Request failed (${response.statusCode})');
+        final detail = '${data['detail'] ?? 'Request failed (${response.statusCode})'}';
+        if (response.statusCode == 401) throw _TokenRefused(detail);
+        throw Exception(detail);
       }
 
       final decoded = jsonDecode(response.body);
@@ -739,7 +752,7 @@ class ApiService {
         return {'success': true, 'tracks': items};
       } catch (e) {
         // Don't retry on auth errors — my_tracks/ will fail the same way.
-        if (_isAuthError(e)) rethrow;
+        if (e is _TokenRefused) rethrow;
         final items = await _fetchAllPages(
           initialUri: Uri.parse('$baseUrl/tracks/my_tracks/'),
           token: token,
@@ -747,20 +760,11 @@ class ApiService {
         return {'success': true, 'tracks': items};
       }
     } catch (e) {
-      if (_isAuthError(e)) {
+      if (e is _TokenRefused) {
         return {'success': false, 'message': 'Unauthorized'};
       }
       return {'success': false, 'message': 'Network error: $e'};
     }
-  }
-
-  static bool _isAuthError(Object e) {
-    final msg = e.toString().toLowerCase();
-    return msg.contains('401') ||
-        msg.contains('unauthorized') ||
-        msg.contains('authentication credentials') ||
-        msg.contains('not authenticated') ||
-        msg.contains('invalid token');
   }
 
   Future<Map<String, dynamic>> deleteTrack(int trackId) async {

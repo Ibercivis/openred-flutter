@@ -3,7 +3,7 @@
 Paste the text below in the review notes of the first release that has the sign-in with an
 Ibercivis account. Fill in the two accounts. **Never commit their passwords.**
 
-Before you submit the release, do these three things:
+Before you submit the release, do these things:
 
 - Settle the text that offers to connect an account, and its version `ibercivisAccountLinkWording`.
   The API refuses any other version, so it cannot change once this release is published.
@@ -13,6 +13,12 @@ Before you submit the release, do these three things:
   `GET /dj-rest-auth/sign-in-options/` has to answer with an `app_sign_in` that is not null. The API's
   `main` branch has no such sign-in: it comes with the merge of `federation`. Without it, the steps
   below end in "not available on this server yet", and a reviewer cannot check them.
+- Ask the team of the Ibercivis sign-in to let in the Ibercivis account that you give the reviewers,
+  until both stores approve the release. Before the change, that sign-in refuses everybody who is not
+  in the team. Then try the four steps below with that account, on the build that you submit.
+- Open the download page and download the APK from it. Its address is `download_url` in the answer of
+  `GET /api/minimum-app-build/`, and the "Update OpenRed" screen sends people there. If it is empty,
+  that screen names only the app store.
 
 ---
 
