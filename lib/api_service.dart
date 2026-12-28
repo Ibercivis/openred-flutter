@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'config.dart';
 import 'ibercivis_account.dart';
@@ -19,6 +20,23 @@ class ApiService {
   
   // Set to false to use real API
   static const bool useMockApi = false;
+
+  /// `name` in pubspec.yaml, which the phone does not report.
+  /// test/app_header_test.dart fails when the two differ.
+  static const String _appName = 'open_red';
+
+  /// The headers of every request to the API: [headers], and `X-Citsci-App`
+  /// with the version installed on the phone. The API tells this build from
+  /// older ones by it, because they send no such header.
+  static Future<Map<String, String>> _apiHeaders([
+    Map<String, String> headers = const {},
+  ]) async {
+    final installed = await PackageInfo.fromPlatform();
+    return {
+      ...headers,
+      'X-Citsci-App': '$_appName/${installed.version}+${installed.buildNumber}',
+    };
+  }
   
   // Get stored auth token
   Future<String?> getToken() async {
@@ -97,7 +115,7 @@ class ApiService {
     try {
       final response = await http.get(
         Uri.parse('$authBaseUrl/dj-rest-auth/user/'),
-        headers: {'Authorization': 'Token $token'},
+        headers: await _apiHeaders({'Authorization': 'Token $token'}),
       ).timeout(const Duration(seconds: 5));
       if (await _forgetIfRefused(response, token, notify: false)) return false;
       if (response.statusCode == 200) await _saveUserIdFrom(response.body);
@@ -148,13 +166,13 @@ class ApiService {
   }
 
   Future<http.Response> _authorizedGet(Uri uri, {required String token}) async {
-    Future<http.Response> doGet(String authorizationHeader) {
+    Future<http.Response> doGet(String authorizationHeader) async {
       return http.get(
         uri,
-        headers: {
+        headers: await _apiHeaders({
           'Content-Type': 'application/json',
           'Authorization': authorizationHeader,
-        },
+        }),
       ).timeout(const Duration(seconds: 15));
     }
 
@@ -173,13 +191,13 @@ class ApiService {
   }
 
   Future<http.Response> _authorizedDelete(Uri uri, {required String token}) async {
-    Future<http.Response> doDelete(String authorizationHeader) {
+    Future<http.Response> doDelete(String authorizationHeader) async {
       return http.delete(
         uri,
-        headers: {
+        headers: await _apiHeaders({
           'Content-Type': 'application/json',
           'Authorization': authorizationHeader,
-        },
+        }),
       ).timeout(const Duration(seconds: 15));
     }
 
@@ -259,7 +277,10 @@ class ApiService {
     if (useMockApi) return false;
     try {
       final response = await http
-          .get(Uri.parse('$authBaseUrl/dj-rest-auth/sign-in-options/'))
+          .get(
+            Uri.parse('$authBaseUrl/dj-rest-auth/sign-in-options/'),
+            headers: await _apiHeaders(),
+          )
           .timeout(const Duration(seconds: 10));
       if (response.statusCode != 200) return false;
       final data = jsonDecode(response.body);
@@ -301,7 +322,7 @@ class ApiService {
     try {
       final response = await http.post(
         Uri.parse('$authBaseUrl/dj-rest-auth/login/'),
-        headers: {'Content-Type': 'application/json'},
+        headers: await _apiHeaders({'Content-Type': 'application/json'}),
         body: jsonEncode({
           'email': email,
           'password': password,
@@ -353,7 +374,7 @@ class ApiService {
     try {
       final response = await http.post(
         Uri.parse('$authBaseUrl/dj-rest-auth/google/'),
-        headers: {'Content-Type': 'application/json'},
+        headers: await _apiHeaders({'Content-Type': 'application/json'}),
         body: jsonEncode({'access_token': accessToken}),
       ).timeout(const Duration(seconds: 15));
 
@@ -419,7 +440,7 @@ class ApiService {
     try {
       final response = await http.post(
         Uri.parse('$authBaseUrl/dj-rest-auth/ibercivis/'),
-        headers: {'Content-Type': 'application/json'},
+        headers: await _apiHeaders({'Content-Type': 'application/json'}),
         body: jsonEncode({
           'code': signIn.code,
           'code_verifier': signIn.codeVerifier,
@@ -441,7 +462,7 @@ class ApiService {
         if (!await confirmLink(offer)) return IbercivisSignInFailure.declined;
         final accepted = await http.post(
           Uri.parse('$authBaseUrl/dj-rest-auth/ibercivis/link/'),
-          headers: {'Content-Type': 'application/json'},
+          headers: await _apiHeaders({'Content-Type': 'application/json'}),
           body: jsonEncode({
             'link_ticket': offer.linkTicket,
             'wording': ibercivisAccountLinkWording,
@@ -514,7 +535,7 @@ class ApiService {
     try {
       final response = await http.post(
         Uri.parse('$authBaseUrl/dj-rest-auth/registration/'),
-        headers: {'Content-Type': 'application/json'},
+        headers: await _apiHeaders({'Content-Type': 'application/json'}),
         body: jsonEncode({
           'username': email.split('@')[0], // Use email prefix as username
           'email': email,
@@ -952,9 +973,7 @@ class ApiService {
       } else {
         response = await http.get(
           uri,
-          headers: {
-            'Content-Type': 'application/json',
-          },
+          headers: await _apiHeaders({'Content-Type': 'application/json'}),
         ).timeout(const Duration(seconds: 15));
       }
 
@@ -1016,10 +1035,10 @@ class ApiService {
 
       final response = await http.post(
         Uri.parse('$baseUrl/tracks/'),
-        headers: {
+        headers: await _apiHeaders({
           'Content-Type': 'application/json',
           'Authorization': 'Token $token',
-        },
+        }),
         body: jsonEncode(body),
       ).timeout(const Duration(seconds: 15));
       await _forgetIfRefused(response, token);
@@ -1069,10 +1088,10 @@ class ApiService {
 
       final response = await http.post(
         Uri.parse('$baseUrl/radiation-measurements/'),
-        headers: {
+        headers: await _apiHeaders({
           'Content-Type': 'application/json',
           'Authorization': 'Token $token',
-        },
+        }),
         body: jsonEncode(payload),
       ).timeout(const Duration(seconds: 15));
       await _forgetIfRefused(response, token);
@@ -1114,13 +1133,13 @@ class ApiService {
       };
     }
 
-    Future<http.Response> doPost(String authorizationHeader) {
+    Future<http.Response> doPost(String authorizationHeader) async {
       return http.post(
         Uri.parse('$baseUrl/tracks/upload_json/'),
-        headers: {
+        headers: await _apiHeaders({
           'Content-Type': 'application/json',
           'Authorization': authorizationHeader,
-        },
+        }),
         body: jsonEncode(trackJson),
       ).timeout(const Duration(seconds: 15));
     }

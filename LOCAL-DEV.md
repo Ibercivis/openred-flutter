@@ -138,7 +138,11 @@ and the service's half in [`Ibercivis/citsci-federation`](https://github.com/Ibe
 
 The link step is covered by `test/ibercivis_account_link_test.dart`, against a fake API, and
 `test/ibercivis_account_link_dialog_test.dart`. The ways in and the refused `key` are covered by
-`test/stored_token_test.dart`. All three run on Flutter 3.38.10. Neither the link step nor the
+`test/stored_token_test.dart`. All three run on Flutter 3.38.10, and so does
+`test/app_header_test.dart`. That test checks the header that every request to the API carries:
+`X-Citsci-App: open_red/<version>+<build number>`, which is the `name` and `version` in
+`pubspec.yaml`. The phone reports the version and the build number, but not the name, so
+`lib/api_service.dart` writes the name itself. The test fails when the two names differ. Neither the link step nor the
 refused `key` has been run on a device.
 
 The sign-in was run on 8 December 2026, debug build, Flutter 3.38.10, on a Nothing Phone (3a) Pro

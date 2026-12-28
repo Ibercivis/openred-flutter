@@ -11,11 +11,14 @@ import 'package:http/testing.dart';
 import 'package:open_red/api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'installed_version.dart';
+
 void main() {
   late List<http.Request> sent;
   late int refusalsTold;
 
   setUp(() {
+    installAsInPubspec();
     SharedPreferences.setMockInitialValues({'auth_token': 'old-token', 'auth_user_id': 7});
     sent = [];
     refusalsTold = 0;
