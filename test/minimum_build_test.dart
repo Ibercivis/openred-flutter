@@ -100,6 +100,19 @@ void main() {
       expect(find.textContaining('Do not uninstall'), findsOneWidget);
     });
 
+    testWidgets('the download page is offered on Android', (tester) async {
+      await launch(tester, withMinimum(10));
+
+      expect(find.text('Open the download page'), findsOneWidget);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+    testWidgets('an iPhone is not sent to a page that only has the Android app', (tester) async {
+      await launch(tester, withMinimum(10));
+
+      expect(find.byType(UpdateRequiredScreen), findsOneWidget);
+      expect(find.text('Open the download page'), findsNothing);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
     testWidgets('a signed-in user stops there too, and stays signed in', (tester) async {
       SharedPreferences.setMockInitialValues({'auth_token': 'a-stored-token', 'auth_user_id': 7});
 

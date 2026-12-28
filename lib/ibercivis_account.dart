@@ -101,6 +101,10 @@ class IbercivisAccountCancelled implements Exception {}
 /// changes with that text, in the React app and in the API's
 /// `IBERCIVIS_ACCOUNT_LINK_WORDING`, together. The text is a placeholder until
 /// the wording shared by the Ibercivis sites is agreed.
+///
+/// A published build sends this value for as long as somebody has it installed.
+/// Settle the text before the release is submitted: changing the version in the
+/// API afterwards stops every published build from linking an account.
 const String ibercivisAccountLinkWording = '2026-12-placeholder';
 
 /// The API's answer when an OpenRed account already holds the address: no token

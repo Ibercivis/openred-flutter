@@ -3,9 +3,16 @@
 Paste the text below in the review notes of the first release that has the sign-in with an
 Ibercivis account. Fill in the two accounts. **Never commit their passwords.**
 
-Before you submit the release, `GET /dj-rest-auth/sign-in-options/` in production has to answer with
-an `app_sign_in` that is not null. Without it, the steps below end in "not available on this server
-yet", and a reviewer cannot check them.
+Before you submit the release, do these three things:
+
+- Settle the text that offers to connect an account, and its version `ibercivisAccountLinkWording`.
+  The API refuses any other version, so it cannot change once this release is published.
+- Raise the build number in `pubspec.yaml` above the last one in each store, and the version in
+  `download_page.html`. The minimum the API asks for compares that build number.
+- Check that the sign-in with an Ibercivis account works in production. There,
+  `GET /dj-rest-auth/sign-in-options/` has to answer with an `app_sign_in` that is not null. The API's
+  `main` branch has no such sign-in: it comes with the merge of `federation`. Without it, the steps
+  below end in "not available on this server yet", and a reviewer cannot check them.
 
 ---
 

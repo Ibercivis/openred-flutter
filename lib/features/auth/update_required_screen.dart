@@ -26,7 +26,10 @@ class UpdateRequiredScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final page = update.downloadPage;
+    // The page only has the Android app. On an iPhone the update is in the App Store.
+    final page = Theme.of(context).platform == TargetPlatform.android
+        ? update.downloadPage
+        : null;
 
     return Scaffold(
       body: SafeArea(
