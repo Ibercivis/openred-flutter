@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../api_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/login_screen.dart';
+import '../auth/update_required_screen.dart';
 import '../../main.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -26,7 +27,7 @@ class _SplashScreenState extends State<SplashScreen>
     );
     _fade = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
     _controller.forward();
-    _checkAuth();
+    _start();
   }
 
   @override
@@ -35,17 +36,21 @@ class _SplashScreenState extends State<SplashScreen>
     super.dispose();
   }
 
-  Future<void> _checkAuth() async {
-    // At least a short splash is visible, and the check of the stored token
-    // runs during it.
-    final (isLoggedIn, _) = await (
+  Future<void> _start() async {
+    // At least a short splash is visible, and both checks run during it.
+    final (update, isLoggedIn, _) = await (
+      ApiService().requiredUpdate(),
       ApiService().keepsStoredToken(),
       Future.delayed(const Duration(milliseconds: 1200)),
     ).wait;
 
     if (!mounted) return;
 
-    if (isLoggedIn) {
+    if (update != null) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => UpdateRequiredScreen(update: update)),
+      );
+    } else if (isLoggedIn) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const MainScreen()),
       );

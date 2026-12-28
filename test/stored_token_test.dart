@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:open_red/api_service.dart';
+import 'package:open_red/ibercivis_account.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'installed_version.dart';
@@ -134,41 +135,56 @@ void main() {
   });
 
   group('the ways in the server reports open', () {
-    test('only an Ibercivis account', () async {
-      final only = await against(
-        (_) => http.Response(jsonEncode({'ibercivis_account_only': true}), 200),
-        () => ApiService().ibercivisAccountOnly(),
+    const service = {'issuer': 'https://sign-in.openred.test/realms/a', 'client_id': 'openred'};
+
+    Future<SignInOptions> answered(http.Response Function(http.Request) answer) =>
+        against(answer, () => ApiService().signInOptions());
+
+    test('only an Ibercivis account, and the service to open', () async {
+      final options = await answered(
+        (_) => http.Response(
+          jsonEncode({'ibercivis_account_only': true, 'app_sign_in': service}), 200,
+        ),
       );
 
-      expect(only, isTrue);
+      expect(options.ibercivisAccountOnly, isTrue);
+      expect(options.ibercivisAccount?.issuer, 'https://sign-in.openred.test/realms/a');
+      expect(options.ibercivisAccount?.clientId, 'openred');
       expect(sent.single.url.path, '/dj-rest-auth/sign-in-options/');
     });
 
-    test("today's ways in", () async {
-      final only = await against(
-        (_) => http.Response(jsonEncode({'ibercivis_account_only': false}), 200),
-        () => ApiService().ibercivisAccountOnly(),
+    test("today's ways in, and the service for the people who test it", () async {
+      final options = await answered(
+        (_) => http.Response(
+          jsonEncode({'ibercivis_account_only': false, 'app_sign_in': service}), 200,
+        ),
       );
 
-      expect(only, isFalse);
+      expect(options.ibercivisAccountOnly, isFalse);
+      expect(options.ibercivisAccount, isNotNull);
     });
 
-    test("a server without the route shows today's ways in", () async {
-      final only = await against(
-        (_) => http.Response('Not found', 404),
-        () => ApiService().ibercivisAccountOnly(),
-      );
+    final showToday = <String, http.Response Function(http.Request)>{
+      'a server without the route': (_) => http.Response('Not found', 404),
+      'no answer': (_) => throw http.ClientException('no route to host'),
+      'only an Ibercivis account, with no service to open': (_) => http.Response(
+            jsonEncode({'ibercivis_account_only': true}), 200,
+          ),
+      'half a service': (_) => http.Response(
+            jsonEncode({
+              'ibercivis_account_only': true,
+              'app_sign_in': {'issuer': '', 'client_id': 'openred'},
+            }),
+            200,
+          ),
+    };
+    showToday.forEach((name, answer) {
+      test("$name shows today's ways in", () async {
+        final options = await answered(answer);
 
-      expect(only, isFalse);
-    });
-
-    test("no answer shows today's ways in", () async {
-      final only = await against(
-        (_) => throw http.ClientException('no route to host'),
-        () => ApiService().ibercivisAccountOnly(),
-      );
-
-      expect(only, isFalse);
+        expect(options.ibercivisAccountOnly, isFalse);
+        expect(options.ibercivisAccount, isNull);
+      });
     });
   });
 }

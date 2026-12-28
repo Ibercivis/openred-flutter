@@ -11,6 +11,20 @@ enum H3AggregationSource {
   lightPollution,
 }
 
+/// The server no longer accepts this build.
+class RequiredUpdate {
+  const RequiredUpdate({this.downloadPage});
+
+  /// [address] is offered only when it is a web page.
+  factory RequiredUpdate.at(Object? address) {
+    final page = address is String ? Uri.tryParse(address) : null;
+    return RequiredUpdate(downloadPage: page?.scheme == 'https' ? page : null);
+  }
+
+  /// Where to get a newer build, or null when the server names no usable page.
+  final Uri? downloadPage;
+}
+
 class ApiService {
   static String get baseUrl => Config.apiBaseUrl;
   static String get authBaseUrl => Config.authBaseUrl;
@@ -270,11 +284,10 @@ class ApiService {
     return result;
   }
   
-  /// Whether the server accepts only an Ibercivis account. False when the
-  /// server does not answer, or has no such route: then the app shows the
-  /// ways in it shows today.
-  Future<bool> ibercivisAccountOnly() async {
-    if (useMockApi) return false;
+  /// The ways in the server reports open. When the server does not answer, or
+  /// has no such route, they are the ones the app has always shown.
+  Future<SignInOptions> signInOptions() async {
+    if (useMockApi) return SignInOptions.ownWaysIn;
     try {
       final response = await http
           .get(
@@ -282,11 +295,32 @@ class ApiService {
             headers: await _apiHeaders(),
           )
           .timeout(const Duration(seconds: 10));
-      if (response.statusCode != 200) return false;
-      final data = jsonDecode(response.body);
-      return data is Map && data['ibercivis_account_only'] == true;
+      if (response.statusCode != 200) return SignInOptions.ownWaysIn;
+      return SignInOptions.fromJson(jsonDecode(response.body) as Map);
     } catch (_) {
-      return false;
+      return SignInOptions.ownWaysIn;
+    }
+  }
+
+  /// The update this build needs before the server accepts it, or null when it
+  /// needs none. Null too when the server does not answer or has no such route:
+  /// the app starts as usual, because recording in the field needs no network.
+  Future<RequiredUpdate?> requiredUpdate() async {
+    if (useMockApi) return null;
+    try {
+      final response = await http
+          .get(
+            Uri.parse('$baseUrl/minimum-app-build/'),
+            headers: await _apiHeaders(),
+          )
+          .timeout(const Duration(seconds: 5));
+      if (response.statusCode != 200) return null;
+      final answer = jsonDecode(response.body) as Map;
+      final installed = int.parse((await PackageInfo.fromPlatform()).buildNumber);
+      if (installed >= (answer['minimum_build'] as int)) return null;
+      return RequiredUpdate.at(answer['download_url']);
+    } catch (_) {
+      return null;
     }
   }
 
@@ -417,12 +451,13 @@ class ApiService {
   ///
   /// [confirmLink] answers an [IbercivisAccountLinkOffer], if the backend makes
   /// one, and the accounts are linked only if it answers true.
-  Future<IbercivisSignInFailure?> loginWithIbercivisAccount({
+  Future<IbercivisSignInFailure?> loginWithIbercivisAccount(
+    IbercivisAccountService service, {
     required ConfirmIbercivisAccountLink confirmLink,
   }) async {
     final IbercivisAccountCode signIn;
     try {
-      signIn = await startIbercivisAccountSignIn();
+      signIn = await startIbercivisAccountSignIn(service);
     } on IbercivisAccountCancelled {
       return IbercivisSignInFailure.cancelled;
     } catch (e) {

@@ -36,10 +36,9 @@ class _ProfilePageState extends State<ProfilePage> {
   Map<String, dynamic>? _userData;
   bool _showRegister = false;
 
-  /// Whether the server accepts only an Ibercivis account, or null until it
-  /// answers. When it is true, the form shows that one button, as the sign-in
-  /// screen does. While it is null the form is not shown.
-  bool? _ibercivisAccountOnly = ibercivisAccountEnabled ? null : false;
+  /// Decides what the form shows, as on the sign-in screen. While it is null
+  /// the form is not shown.
+  SignInOptions? _options;
 
   final _loginFormKey = GlobalKey<FormState>();
   final _registerFormKey = GlobalKey<FormState>();
@@ -55,22 +54,19 @@ class _ProfilePageState extends State<ProfilePage> {
   void initState() {
     super.initState();
     _checkLoginStatus();
-    if (_ibercivisAccountOnly == null) {
-      _apiService.ibercivisAccountOnly().then((only) {
-        if (mounted) setState(() => _ibercivisAccountOnly = only);
-      });
-    }
+    _apiService.signInOptions().then((options) {
+      if (mounted) setState(() => _options = options);
+    });
   }
 
   /// A refused password, Google or sign-up attempt may mean that the server
   /// has accepted only an Ibercivis account since the screen asked, or that
   /// the screen never got its answer. Then the screen asks again.
   Future<void> _askWaysInAgain() async {
-    if (!ibercivisAccountEnabled) return;
-    final only = await _apiService.ibercivisAccountOnly();
-    if (only && mounted) {
+    final options = await _apiService.signInOptions();
+    if (options.ibercivisAccountOnly && mounted) {
       setState(() {
-        _ibercivisAccountOnly = true;
+        _options = options;
         _showRegister = false;
       });
     }
@@ -173,9 +169,11 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<void> _handleIbercivisLogin() async {
+    final options = _options!;
     setState(() => _isLoading = true);
 
     final failure = await _apiService.loginWithIbercivisAccount(
+      options.ibercivisAccount!,
       confirmLink: (offer) async =>
           mounted && await showIbercivisAccountLinkDialog(context, offer),
     );
@@ -198,7 +196,11 @@ class _ProfilePageState extends State<ProfilePage> {
 
     setState(() => _isLoading = false);
     ScaffoldMessenger.of(context).showSnackBar(
-      ibercivisSignInFailureSnackBar(l10n, failure),
+      ibercivisSignInFailureSnackBar(
+        l10n,
+        failure,
+        onlyWayIn: options.ibercivisAccountOnly,
+      ),
     );
   }
 
@@ -351,7 +353,7 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final mainContent = _isLoading || (!_isLoggedIn && _ibercivisAccountOnly == null)
+    final mainContent = _isLoading || (!_isLoggedIn && _options == null)
         ? const Center(child: CircularProgressIndicator())
         : _isLoggedIn
             ? _buildProfileView()
@@ -527,7 +529,7 @@ class _ProfilePageState extends State<ProfilePage> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 40),
-            if (_ibercivisAccountOnly == true) ...[
+            if (_options!.ibercivisAccountOnly) ...[
               SizedBox(
                 width: double.infinity,
                 height: 50,

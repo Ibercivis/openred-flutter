@@ -10,10 +10,13 @@ import '../../l10n/app_localizations.dart';
 import '../../main.dart';
 import 'ibercivis_account_link_dialog.dart';
 
+/// [onlyWayIn]: the server accepts only an Ibercivis account, so the message
+/// names no password and no Google.
 SnackBar ibercivisSignInFailureSnackBar(
   AppLocalizations l10n,
-  IbercivisSignInFailure failure,
-) {
+  IbercivisSignInFailure failure, {
+  required bool onlyWayIn,
+}) {
   final (message, color, duration) = switch (failure) {
     IbercivisSignInFailure.cancelled => (
       l10n.snackIbercivisCancelled,
@@ -23,12 +26,16 @@ SnackBar ibercivisSignInFailureSnackBar(
     // Long enough to be read: this is where somebody who already has an
     // OpenRed account with that address is told what to do instead.
     IbercivisSignInFailure.emailInUse => (
-      l10n.snackIbercivisEmailInUse,
+      onlyWayIn
+          ? l10n.snackIbercivisCannotLink
+          : l10n.snackIbercivisEmailInUse,
       Colors.red,
       const Duration(seconds: 8),
     ),
     IbercivisSignInFailure.declined => (
-      l10n.snackIbercivisLinkDeclined,
+      onlyWayIn
+          ? l10n.snackIbercivisLinkDeclinedOnlyWayIn
+          : l10n.snackIbercivisLinkDeclined,
       Colors.orange,
       const Duration(seconds: 6),
     ),
@@ -69,31 +76,55 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
   bool _showRegister = false;
 
-  /// Whether the server accepts only an Ibercivis account, or null until it
-  /// answers. When it is true, the screen shows that one button, and no
-  /// password form, Google button or sign-up. While it is null the screen
-  /// shows no way in, so nobody starts a sign-up that the server then refuses.
-  bool? _ibercivisAccountOnly = ibercivisAccountEnabled ? null : false;
+  /// The ways in the server reports open, or null until it answers. When only
+  /// an Ibercivis account is, the screen shows that one button, and no password
+  /// form, Google button or sign-up. While it is null the screen shows no way
+  /// in, so nobody starts a sign-up that the server then refuses.
+  SignInOptions? _options;
+
+  /// Whether the hidden gesture has added the Ibercivis button to the other
+  /// ways in.
+  bool _showIbercivisEarly = false;
+  final _ibercivisEarlyKey = GlobalKey();
 
   @override
   void initState() {
     super.initState();
-    if (_ibercivisAccountOnly == null) {
-      _apiService.ibercivisAccountOnly().then((only) {
-        if (mounted) setState(() => _ibercivisAccountOnly = only);
-      });
+    _apiService.signInOptions().then((options) {
+      if (mounted) setState(() => _options = options);
+    });
+  }
+
+  /// The hidden gesture: pressing and holding the logo. The people who test the
+  /// Ibercivis sign-in use it before the server accepts nothing else. Nothing
+  /// on the screen mentions it.
+  Future<void> _showIbercivisButtonEarly() async {
+    final options = await _apiService.signInOptions();
+    if (!mounted) return;
+    if (options.ibercivisAccount == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).ibercivisNotAvailable)),
+      );
+      return;
     }
+    setState(() {
+      _options = options;
+      _showIbercivisEarly = true;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final added = _ibercivisEarlyKey.currentContext;
+      if (added != null) Scrollable.ensureVisible(added);
+    });
   }
 
   /// A refused password, Google or sign-up attempt may mean that the server
   /// has accepted only an Ibercivis account since the screen asked, or that
   /// the screen never got its answer. Then the screen asks again.
   Future<void> _askWaysInAgain() async {
-    if (!ibercivisAccountEnabled) return;
-    final only = await _apiService.ibercivisAccountOnly();
-    if (only && mounted) {
+    final options = await _apiService.signInOptions();
+    if (options.ibercivisAccountOnly && mounted) {
       setState(() {
-        _ibercivisAccountOnly = true;
+        _options = options;
         _showRegister = false;
       });
     }
@@ -178,9 +209,11 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _handleIbercivisLogin() async {
+    final options = _options!;
     setState(() => _isLoading = true);
 
     final failure = await _apiService.loginWithIbercivisAccount(
+      options.ibercivisAccount!,
       confirmLink: (offer) async =>
           mounted && await showIbercivisAccountLinkDialog(context, offer),
     );
@@ -196,7 +229,11 @@ class _LoginScreenState extends State<LoginScreen> {
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
-      ibercivisSignInFailureSnackBar(AppLocalizations.of(context), failure),
+      ibercivisSignInFailureSnackBar(
+        AppLocalizations.of(context),
+        failure,
+        onlyWayIn: options.ibercivisAccountOnly,
+      ),
     );
   }
 
@@ -294,7 +331,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: _isLoading || _ibercivisAccountOnly == null
+        child: _isLoading || _options == null
             ? const Center(child: CircularProgressIndicator())
             : _showRegister
                 ? _buildRegisterForm(l10n)
@@ -313,13 +350,17 @@ class _LoginScreenState extends State<LoginScreen> {
           children: [
             const SizedBox(height: 32),
             Center(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: Image.asset(
-                  'assets/icons/logo.jpg',
-                  width: 80,
-                  height: 80,
-                  fit: BoxFit.cover,
+              child: GestureDetector(
+                onLongPress: _showIbercivisButtonEarly,
+                excludeFromSemantics: true,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: Image.asset(
+                    'assets/icons/logo.jpg',
+                    width: 80,
+                    height: 80,
+                    fit: BoxFit.cover,
+                  ),
                 ),
               ),
             ),
@@ -338,29 +379,48 @@ class _LoginScreenState extends State<LoginScreen> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 36),
-            if (_ibercivisAccountOnly == true) ...[
-              FilledButton.icon(
-                onPressed: _handleIbercivisLogin,
-                icon: const Icon(Icons.badge_outlined),
-                label: Text(l10n.continueWithIbercivis),
-              ),
+            if (_options!.ibercivisAccountOnly) ...[
+              _ibercivisButton(l10n),
               const SizedBox(height: 8),
               Text(
                 l10n.ibercivisOnlyWayIn,
                 style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
               ),
-            ] else
+            ] else ...[
               ..._buildOwnWaysIn(l10n),
+              if (_showIbercivisEarly)
+                Column(
+                  key: _ibercivisEarlyKey,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: 16),
+                    Text(
+                      l10n.ibercivisEarlyNote,
+                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                    ),
+                    const SizedBox(height: 8),
+                    _ibercivisButton(l10n),
+                  ],
+                ),
+            ],
           ],
         ),
       ),
     );
   }
 
+  Widget _ibercivisButton(AppLocalizations l10n) {
+    return FilledButton.icon(
+      onPressed: _handleIbercivisLogin,
+      icon: const Icon(Icons.badge_outlined),
+      label: Text(l10n.continueWithIbercivis),
+    );
+  }
+
   /// The password form, Google and sign-up: what the screen shows while the
   /// server still accepts them. The Ibercivis button is not among them, so
   /// until the server accepts only an Ibercivis account the app looks as it
-  /// always has.
+  /// always has, unless somebody uses the hidden gesture.
   List<Widget> _buildOwnWaysIn(AppLocalizations l10n) {
     return [
             TextFormField(

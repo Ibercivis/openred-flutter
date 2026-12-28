@@ -29,9 +29,8 @@ class Config {
 }
 ```
 
-The values for signing in with an Ibercivis account are **not** in that file, so the file did not
-have to change for it: they are build-time `--dart-define`s, read by the tracked
-`lib/ibercivis_account.dart`.
+The service for signing in with an Ibercivis account is not in that file, nor anywhere else in the
+app: the API names it.
 
 **Use Flutter 3.38.x.** `pubspec.lock` pins the exact versions of the packages the Flutter SDK pins
 itself, and only the 3.38 line pins those; any other release either fails to resolve or rewrites
@@ -54,20 +53,24 @@ first screen, and the first screen is the splash.
 
 The Ibercivis citizen science sites share one sign-in service, reached over OpenID Connect. Here it
 replaces the email and password, the Google button and the sign-up screen once the API accepts
-only an Ibercivis account. It is off unless both of these are given:
+only an Ibercivis account.
 
-```sh
-flutter run \
-  --dart-define=IBERCIVIS_ACCOUNT_ISSUER=https://broker.localtest.me:8443/realms/citsci \
-  --dart-define=IBERCIVIS_ACCOUNT_CLIENT_ID=openred
-```
+The sign-in screen asks the API which ways in are open, at `GET /dj-rest-auth/sign-in-options/`:
 
-With both, the sign-in screen asks the API which ways in are open, at
-`GET /dj-rest-auth/sign-in-options/`. The API answers `ibercivis_account_only: true` when its
-`IBERCIVIS_ACCOUNT_ONLY` setting is on. Then the screen shows **"Sign in with your Ibercivis
-account"** alone, with no password form, Google button or sign-up. Any other answer, and no answer
-at all, shows the screen as it always was, without that button. So a build against an API without
-the route behaves as today. Without the two values, the screen never asks.
+| The API answers | The screen shows |
+|---|---|
+| `ibercivis_account_only: true`, with `app_sign_in` | **"Sign in with your Ibercivis account"** alone |
+| `ibercivis_account_only: false` | The password, Google and sign-up |
+| No `app_sign_in`, an error, or nothing at all | The same |
+
+`app_sign_in` is `{"issuer": ..., "client_id": ...}`: the service to open, and the API's client
+there. **The app has no copy of either**, because a published build cannot be changed and the
+service's address can. The API names them once it has a service and accepts this app's callback.
+
+**A hidden gesture shows the button early.** Press and hold the logo on the sign-in screen. The app
+asks the API again and adds the button below the other ways in, after a note: an address that has an
+OpenRed account is refused until the API accepts only an Ibercivis account. The people who test the
+sign-in use it. `STORE-REVIEW.md` tells the stores' reviewers about it.
 
 What happens when it is pressed:
 
@@ -105,6 +108,15 @@ same person signing in again gets the same user id, and finds them there.
 **Every sign-in stores the user id the API answers.** It drops the id of the previous sign-in
 first, so an id never outlives its `key`.
 
+## The oldest build the API accepts
+
+At launch the app also asks `GET /api/minimum-app-build/`, which answers `minimum_build` and
+`download_url`. A build whose number, the one after the `+` in `pubspec.yaml`, is lower shows a
+message to update and goes no further. Its stored `key` and its tracks stay on the phone. With no
+answer within five seconds, or from an API without the route, the app starts as usual.
+
+To see the message locally, start the API with `MINIMUM_APP_BUILD` above the number in `pubspec.yaml`.
+
 ## Reaching a local stack from a device or emulator
 
 The service's address is in the ID token the API checks, so **the phone has to reach the service at
@@ -138,12 +150,13 @@ and the service's half in [`Ibercivis/citsci-federation`](https://github.com/Ibe
 
 The link step is covered by `test/ibercivis_account_link_test.dart`, against a fake API, and
 `test/ibercivis_account_link_dialog_test.dart`. The ways in and the refused `key` are covered by
-`test/stored_token_test.dart`. All three run on Flutter 3.38.10, and so does
+`test/stored_token_test.dart`, and what the sign-in screen shows, with the hidden gesture, by
+`test/ways_in_test.dart`. `test/minimum_build_test.dart` covers the check at launch. All five run on Flutter 3.38.10, and so does
 `test/app_header_test.dart`. That test checks the header that every request to the API carries:
 `X-Citsci-App: open_red/<version>+<build number>`, which is the `name` and `version` in
 `pubspec.yaml`. The phone reports the version and the build number, but not the name, so
-`lib/api_service.dart` writes the name itself. The test fails when the two names differ. Neither the link step nor the
-refused `key` has been run on a device.
+`lib/api_service.dart` writes the name itself. The test fails when the two names differ. The link
+step, the refused `key`, the hidden gesture and the message to update have not been run on a device.
 
 The sign-in was run on 8 December 2026, debug build, Flutter 3.38.10, on a Nothing Phone (3a) Pro
 with Android 17 (API 37), against a local stack reached as described above. The button appeared; the

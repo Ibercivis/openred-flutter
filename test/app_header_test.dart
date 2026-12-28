@@ -63,7 +63,8 @@ void main() {
     setUp(() => SharedPreferences.setMockInitialValues({}));
 
     final calls = <String, Future<Object?> Function()>{
-      'the ways in the server reports open': () => api.ibercivisAccountOnly(),
+      'the ways in the server reports open': () => api.signInOptions(),
+      'the oldest build the server accepts': () => api.requiredUpdate(),
       'password sign-in': () => api.login('chiara@openred.invalid', 'a-password'),
       'Google sign-in': () => api.loginWithGoogleAccessToken('a-google-access-token'),
       'Ibercivis account sign-in, and linking the account': () =>
