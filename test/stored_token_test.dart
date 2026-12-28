@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:open_red/api_service.dart';
+import 'package:open_red/ibercivis_account.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'installed_version.dart';
@@ -34,8 +35,9 @@ void main() {
     return http.runWithClient(body, () => client);
   }
 
+  // The API answers in Spanish, whatever the language of the phone.
   http.Response invalidToken(http.Request _) =>
-      http.Response(jsonEncode({'detail': 'Invalid token.'}), 401);
+      http.Response(jsonEncode({'detail': 'Token no válido.'}), 401);
 
   test('a refused token is forgotten with the user id, and the app is told', () async {
     await against(invalidToken, () => ApiService().getMyTracks());
@@ -54,6 +56,34 @@ void main() {
 
     expect(await ApiService().getToken(), isNull);
     expect(refusalsTold, 1);
+  });
+
+  test('a refused token is kept while a recording is not saved, and forgotten afterwards', () async {
+    var unsaved = true;
+    bool hasUnsavedRecording() => unsaved;
+    ApiService.unsavedRecordingChecks.add(hasUnsavedRecording);
+    addTearDown(() => ApiService.unsavedRecordingChecks.remove(hasUnsavedRecording));
+
+    await against(invalidToken, () => ApiService().getMyTracks());
+    expect(await ApiService().getToken(), 'old-token');
+    expect(await ApiService().getStoredUserId(), 7);
+    expect(refusalsTold, 0);
+
+    unsaved = false;
+    await against(invalidToken, () => ApiService().getMyTracks());
+    expect(await ApiService().getToken(), isNull);
+    expect(refusalsTold, 1);
+  });
+
+  test('a track list refused during a recording asks to sign in, and reports no network error', () async {
+    bool hasUnsavedRecording() => true;
+    ApiService.unsavedRecordingChecks.add(hasUnsavedRecording);
+    addTearDown(() => ApiService.unsavedRecordingChecks.remove(hasUnsavedRecording));
+
+    final result = await against(invalidToken, () => ApiService().getTracks());
+
+    expect(result, {'success': false, 'message': 'Unauthorized'});
+    expect(await ApiService().getToken(), 'old-token');
   });
 
   test('a 403 refuses the request, not the token', () async {
@@ -103,11 +133,11 @@ void main() {
   });
 
   group('at launch', () {
-    test('a refused token starts signed out, and the splash opens the sign-in itself', () async {
+    test('a refused token starts signed out, and the splash forgets it', () async {
       final signedIn = await against(invalidToken, () => ApiService().keepsStoredToken());
 
       expect(signedIn, isFalse);
-      expect(await ApiService().getToken(), isNull);
+      expect(await ApiService().getToken(), 'old-token');
       expect(refusalsTold, 0);
     });
 
@@ -134,41 +164,56 @@ void main() {
   });
 
   group('the ways in the server reports open', () {
-    test('only an Ibercivis account', () async {
-      final only = await against(
-        (_) => http.Response(jsonEncode({'ibercivis_account_only': true}), 200),
-        () => ApiService().ibercivisAccountOnly(),
+    const service = {'issuer': 'https://sign-in.openred.test/realms/a', 'client_id': 'openred'};
+
+    Future<SignInOptions> answered(http.Response Function(http.Request) answer) =>
+        against(answer, () => ApiService().signInOptions());
+
+    test('only an Ibercivis account, and the service to open', () async {
+      final options = await answered(
+        (_) => http.Response(
+          jsonEncode({'ibercivis_account_only': true, 'app_sign_in': service}), 200,
+        ),
       );
 
-      expect(only, isTrue);
+      expect(options.ibercivisAccountOnly, isTrue);
+      expect(options.ibercivisAccount?.issuer, 'https://sign-in.openred.test/realms/a');
+      expect(options.ibercivisAccount?.clientId, 'openred');
       expect(sent.single.url.path, '/dj-rest-auth/sign-in-options/');
     });
 
-    test("today's ways in", () async {
-      final only = await against(
-        (_) => http.Response(jsonEncode({'ibercivis_account_only': false}), 200),
-        () => ApiService().ibercivisAccountOnly(),
+    test("today's ways in, and the service for the people who test it", () async {
+      final options = await answered(
+        (_) => http.Response(
+          jsonEncode({'ibercivis_account_only': false, 'app_sign_in': service}), 200,
+        ),
       );
 
-      expect(only, isFalse);
+      expect(options.ibercivisAccountOnly, isFalse);
+      expect(options.ibercivisAccount, isNotNull);
     });
 
-    test("a server without the route shows today's ways in", () async {
-      final only = await against(
-        (_) => http.Response('Not found', 404),
-        () => ApiService().ibercivisAccountOnly(),
-      );
+    final showToday = <String, http.Response Function(http.Request)>{
+      'a server without the route': (_) => http.Response('Not found', 404),
+      'no answer': (_) => throw http.ClientException('no route to host'),
+      'only an Ibercivis account, with no service to open': (_) => http.Response(
+            jsonEncode({'ibercivis_account_only': true}), 200,
+          ),
+      'half a service': (_) => http.Response(
+            jsonEncode({
+              'ibercivis_account_only': true,
+              'app_sign_in': {'issuer': '', 'client_id': 'openred'},
+            }),
+            200,
+          ),
+    };
+    showToday.forEach((name, answer) {
+      test("$name shows today's ways in", () async {
+        final options = await answered(answer);
 
-      expect(only, isFalse);
-    });
-
-    test("no answer shows today's ways in", () async {
-      final only = await against(
-        (_) => throw http.ClientException('no route to host'),
-        () => ApiService().ibercivisAccountOnly(),
-      );
-
-      expect(only, isFalse);
+        expect(options.ibercivisAccountOnly, isFalse);
+        expect(options.ibercivisAccount, isNull);
+      });
     });
   });
 }

@@ -11,6 +11,31 @@ enum H3AggregationSource {
   lightPollution,
 }
 
+/// The server no longer accepts this build.
+class RequiredUpdate {
+  const RequiredUpdate({this.downloadPage});
+
+  /// [address] is offered only when it is a web page.
+  factory RequiredUpdate.at(Object? address) {
+    final page = address is String ? Uri.tryParse(address) : null;
+    return RequiredUpdate(downloadPage: page?.scheme == 'https' ? page : null);
+  }
+
+  /// Where to get a newer build, or null when the server names no usable page.
+  final Uri? downloadPage;
+}
+
+/// The server answered 401. Told apart by the status, because the API writes
+/// [detail] in Spanish.
+class _TokenRefused implements Exception {
+  const _TokenRefused(this.detail);
+
+  final String detail;
+
+  @override
+  String toString() => 'Exception: $detail';
+}
+
 class ApiService {
   static String get baseUrl => Config.apiBaseUrl;
   static String get authBaseUrl => Config.authBaseUrl;
@@ -77,6 +102,11 @@ class ApiService {
   /// stay where they are, under the user id they were recorded for.
   static void Function()? onStoredTokenRefused;
 
+  /// Each device page on screen adds a check that says whether it has recorded
+  /// points that are in no file yet. Leaving the page loses them, and saving
+  /// them needs the stored user id.
+  static final Set<bool Function()> unsavedRecordingChecks = {};
+
   /// Keeps the token of a sign-in, and the user id the server answers for it.
   /// The id of an earlier sign-in is dropped first, so it never outlives the
   /// token it belonged to.
@@ -92,22 +122,22 @@ class ApiService {
   ///
   /// The token is forgotten only while it is still the stored one: a late
   /// answer about an old token does not sign out whoever signed in since.
-  Future<bool> _forgetIfRefused(
-    http.Response response,
-    String token, {
-    bool notify = true,
-  }) async {
-    if (response.statusCode != 401) return false;
-    if (await getToken() != token) return false;
+  ///
+  /// It is also kept while a recording is not saved. The next request after the
+  /// recording is saved or discarded is refused again, and forgets it then.
+  Future<void> _forgetIfRefused(http.Response response, String token) async {
+    if (response.statusCode != 401) return;
+    if (await getToken() != token) return;
+    if (unsavedRecordingChecks.any((hasUnsaved) => hasUnsaved())) return;
     await removeToken();
-    if (notify) onStoredTokenRefused?.call();
-    return true;
+    onStoredTokenRefused?.call();
   }
 
   /// Whether the app can start signed in. False when no token is stored, or
-  /// when the server refuses it, which also forgets it. True when the server
-  /// does not answer: the app starts as usual, because recording in the field
-  /// needs no network.
+  /// when the server refuses it. The splash forgets a refused token, and only
+  /// if this build can go on: one that has to update keeps it. True when the
+  /// server does not answer: the app starts as usual, because recording in the
+  /// field needs no network.
   Future<bool> keepsStoredToken() async {
     final token = await getToken();
     if (token == null || token.isEmpty) return false;
@@ -117,7 +147,7 @@ class ApiService {
         Uri.parse('$authBaseUrl/dj-rest-auth/user/'),
         headers: await _apiHeaders({'Authorization': 'Token $token'}),
       ).timeout(const Duration(seconds: 5));
-      if (await _forgetIfRefused(response, token, notify: false)) return false;
+      if (response.statusCode == 401) return false;
       if (response.statusCode == 200) await _saveUserIdFrom(response.body);
       return true;
     } catch (_) {
@@ -232,7 +262,9 @@ class ApiService {
       final response = await _authorizedGet(uri, token: token);
       if (response.statusCode != 200) {
         final data = _decodeMapOrDetail(response.body);
-        throw Exception(data['detail'] ?? 'Request failed (${response.statusCode})');
+        final detail = '${data['detail'] ?? 'Request failed (${response.statusCode})'}';
+        if (response.statusCode == 401) throw _TokenRefused(detail);
+        throw Exception(detail);
       }
 
       final decoded = jsonDecode(response.body);
@@ -270,11 +302,10 @@ class ApiService {
     return result;
   }
   
-  /// Whether the server accepts only an Ibercivis account. False when the
-  /// server does not answer, or has no such route: then the app shows the
-  /// ways in it shows today.
-  Future<bool> ibercivisAccountOnly() async {
-    if (useMockApi) return false;
+  /// The ways in the server reports open. When the server does not answer, or
+  /// has no such route, they are the ones the app has always shown.
+  Future<SignInOptions> signInOptions() async {
+    if (useMockApi) return SignInOptions.ownWaysIn;
     try {
       final response = await http
           .get(
@@ -282,11 +313,32 @@ class ApiService {
             headers: await _apiHeaders(),
           )
           .timeout(const Duration(seconds: 10));
-      if (response.statusCode != 200) return false;
-      final data = jsonDecode(response.body);
-      return data is Map && data['ibercivis_account_only'] == true;
+      if (response.statusCode != 200) return SignInOptions.ownWaysIn;
+      return SignInOptions.fromJson(jsonDecode(response.body) as Map);
     } catch (_) {
-      return false;
+      return SignInOptions.ownWaysIn;
+    }
+  }
+
+  /// The update this build needs before the server accepts it, or null when it
+  /// needs none. Null too when the server does not answer or has no such route:
+  /// the app starts as usual, because recording in the field needs no network.
+  Future<RequiredUpdate?> requiredUpdate() async {
+    if (useMockApi) return null;
+    try {
+      final response = await http
+          .get(
+            Uri.parse('$baseUrl/minimum-app-build/'),
+            headers: await _apiHeaders(),
+          )
+          .timeout(const Duration(seconds: 5));
+      if (response.statusCode != 200) return null;
+      final answer = jsonDecode(response.body) as Map;
+      final installed = int.parse((await PackageInfo.fromPlatform()).buildNumber);
+      if (installed >= (answer['minimum_build'] as int)) return null;
+      return RequiredUpdate.at(answer['download_url']);
+    } catch (_) {
+      return null;
     }
   }
 
@@ -417,12 +469,13 @@ class ApiService {
   ///
   /// [confirmLink] answers an [IbercivisAccountLinkOffer], if the backend makes
   /// one, and the accounts are linked only if it answers true.
-  Future<IbercivisSignInFailure?> loginWithIbercivisAccount({
+  Future<IbercivisSignInFailure?> loginWithIbercivisAccount(
+    IbercivisAccountService service, {
     required ConfirmIbercivisAccountLink confirmLink,
   }) async {
     final IbercivisAccountCode signIn;
     try {
-      signIn = await startIbercivisAccountSignIn();
+      signIn = await startIbercivisAccountSignIn(service);
     } on IbercivisAccountCancelled {
       return IbercivisSignInFailure.cancelled;
     } catch (e) {
@@ -695,7 +748,7 @@ class ApiService {
         return {'success': true, 'tracks': items};
       } catch (e) {
         // Don't retry on auth errors — my_tracks/ will fail the same way.
-        if (_isAuthError(e)) rethrow;
+        if (e is _TokenRefused) rethrow;
         final items = await _fetchAllPages(
           initialUri: Uri.parse('$baseUrl/tracks/my_tracks/'),
           token: token,
@@ -703,20 +756,11 @@ class ApiService {
         return {'success': true, 'tracks': items};
       }
     } catch (e) {
-      if (_isAuthError(e)) {
+      if (e is _TokenRefused) {
         return {'success': false, 'message': 'Unauthorized'};
       }
       return {'success': false, 'message': 'Network error: $e'};
     }
-  }
-
-  static bool _isAuthError(Object e) {
-    final msg = e.toString().toLowerCase();
-    return msg.contains('401') ||
-        msg.contains('unauthorized') ||
-        msg.contains('authentication credentials') ||
-        msg.contains('not authenticated') ||
-        msg.contains('invalid token');
   }
 
   Future<Map<String, dynamic>> deleteTrack(int trackId) async {

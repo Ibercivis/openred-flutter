@@ -553,6 +553,60 @@ abstract class AppLocalizations {
   /// **'Signing in with your Ibercivis account did not work. Please try again.'**
   String get snackIbercivisLoginFailed;
 
+  /// No description provided for @snackIbercivisCannotLink.
+  ///
+  /// In en, this message translates to:
+  /// **'An OpenRed account already uses this email address, but it could not be linked to your Ibercivis account. No second account was created. Please contact the OpenRed team.'**
+  String get snackIbercivisCannotLink;
+
+  /// No description provided for @snackIbercivisLinkDeclinedOnlyWayIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was linked, and you are not signed in. To use that OpenRed account, sign in again and link it.'**
+  String get snackIbercivisLinkDeclinedOnlyWayIn;
+
+  /// No description provided for @ibercivisEarlyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Test of the sign-in with an Ibercivis account. An email address that already has an OpenRed account will be refused for now: keep signing in to that account as you do today.'**
+  String get ibercivisEarlyNote;
+
+  /// No description provided for @ibercivisNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in with an Ibercivis account is not available on this server yet.'**
+  String get ibercivisNotAvailable;
+
+  /// No description provided for @updateRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update OpenRed'**
+  String get updateRequiredTitle;
+
+  /// No description provided for @updateRequiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of the app no longer works with OpenRed. Update it in the app store.'**
+  String get updateRequiredBody;
+
+  /// No description provided for @updateRequiredFromPage.
+  ///
+  /// In en, this message translates to:
+  /// **'If you installed it from the OpenRed download page, update it from there.'**
+  String get updateRequiredFromPage;
+
+  /// No description provided for @updateRequiredKeepTracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not uninstall the app. The tracks you have not synced are on this phone, and you will find them after the update.'**
+  String get updateRequiredKeepTracks;
+
+  /// No description provided for @updateRequiredOpenPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the download page'**
+  String get updateRequiredOpenPage;
+
   /// No description provided for @snackLoggedOut.
   ///
   /// In en, this message translates to:

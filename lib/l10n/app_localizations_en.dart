@@ -271,6 +271,40 @@ class AppLocalizationsEn extends AppLocalizations {
       'Signing in with your Ibercivis account did not work. Please try again.';
 
   @override
+  String get snackIbercivisCannotLink =>
+      'An OpenRed account already uses this email address, but it could not be linked to your Ibercivis account. No second account was created. Please contact the OpenRed team.';
+
+  @override
+  String get snackIbercivisLinkDeclinedOnlyWayIn =>
+      'Nothing was linked, and you are not signed in. To use that OpenRed account, sign in again and link it.';
+
+  @override
+  String get ibercivisEarlyNote =>
+      'Test of the sign-in with an Ibercivis account. An email address that already has an OpenRed account will be refused for now: keep signing in to that account as you do today.';
+
+  @override
+  String get ibercivisNotAvailable =>
+      'Signing in with an Ibercivis account is not available on this server yet.';
+
+  @override
+  String get updateRequiredTitle => 'Update OpenRed';
+
+  @override
+  String get updateRequiredBody =>
+      'This version of the app no longer works with OpenRed. Update it in the app store.';
+
+  @override
+  String get updateRequiredFromPage =>
+      'If you installed it from the OpenRed download page, update it from there.';
+
+  @override
+  String get updateRequiredKeepTracks =>
+      'Do not uninstall the app. The tracks you have not synced are on this phone, and you will find them after the update.';
+
+  @override
+  String get updateRequiredOpenPage => 'Open the download page';
+
+  @override
   String get snackLoggedOut => 'Logged out successfully';
 
   @override

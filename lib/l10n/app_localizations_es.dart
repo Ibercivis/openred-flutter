@@ -273,6 +273,40 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo iniciar sesión con tu cuenta Ibercivis. Inténtalo de nuevo.';
 
   @override
+  String get snackIbercivisCannotLink =>
+      'Ya hay una cuenta de OpenRed con este correo electrónico, pero no se ha podido vincular a tu cuenta Ibercivis. No se ha creado una segunda cuenta. Ponte en contacto con el equipo de OpenRed.';
+
+  @override
+  String get snackIbercivisLinkDeclinedOnlyWayIn =>
+      'No se ha vinculado nada y no has iniciado sesión. Para usar esa cuenta de OpenRed, inicia sesión otra vez y vincúlala.';
+
+  @override
+  String get ibercivisEarlyNote =>
+      'Prueba del inicio de sesión con una cuenta Ibercivis. Por ahora se rechazará un correo electrónico que ya tenga cuenta de OpenRed: sigue entrando en esa cuenta como hasta hoy.';
+
+  @override
+  String get ibercivisNotAvailable =>
+      'Este servidor todavía no permite iniciar sesión con una cuenta Ibercivis.';
+
+  @override
+  String get updateRequiredTitle => 'Actualiza OpenRed';
+
+  @override
+  String get updateRequiredBody =>
+      'Esta versión de la app ya no funciona con OpenRed. Actualízala en la tienda de aplicaciones.';
+
+  @override
+  String get updateRequiredFromPage =>
+      'Si la instalaste desde la página de descarga de OpenRed, actualízala desde allí.';
+
+  @override
+  String get updateRequiredKeepTracks =>
+      'No desinstales la app. Los tracks sin sincronizar están en este teléfono y seguirán ahí después de actualizarla.';
+
+  @override
+  String get updateRequiredOpenPage => 'Abrir la página de descarga';
+
+  @override
   String get snackLoggedOut => 'Sesión cerrada correctamente';
 
   @override
