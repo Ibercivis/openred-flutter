@@ -27,12 +27,14 @@ class IbercivisAccountService {
   final String issuer;
   final String clientId;
 
-  /// Null unless the API names both.
+  /// Null unless the API names both, and the issuer is an HTTPS address. The
+  /// local sign-in service is on HTTPS too, so no build needs plain HTTP to
+  /// reach it.
   static IbercivisAccountService? fromJson(Object? json) {
     if (json is! Map) return null;
     final issuer = json['issuer'];
     final clientId = json['client_id'];
-    if (issuer is! String || issuer.isEmpty) return null;
+    if (issuer is! String || !issuer.startsWith('https://')) return null;
     if (clientId is! String || clientId.isEmpty) return null;
     return IbercivisAccountService(issuer: issuer, clientId: clientId);
   }
@@ -59,7 +61,7 @@ class SignInOptions {
 
   /// The service to open. Named while the other ways in are open too, when only
   /// the sign-in screen's hidden gesture shows its button. Null where the API
-  /// has none.
+  /// names none that this app can use.
   final IbercivisAccountService? ibercivisAccount;
 }
 
@@ -142,10 +144,6 @@ Future<IbercivisAccountCode> startIbercivisAccountSignIn(
     // discovery document, so this app keeps no copy of them to go stale.
     issuer: service.issuer,
     scopes: _scopes,
-    // A service on a development machine may be reached over plain HTTP; a
-    // deployed one never is, and this stays false for it without anybody
-    // remembering to set it back.
-    allowInsecureConnections: !service.issuer.startsWith('https://'),
     // `externalUserAgent` is left at its default, which is the system browser on
     // both platforms. Changing it is what would put this sign-in in a WebView.
   );
