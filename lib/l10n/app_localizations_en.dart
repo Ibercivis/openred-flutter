@@ -231,7 +231,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ibercivisOnlyWayIn =>
-      'If you already have an OpenRed account, sign in with an Ibercivis account at its confirmed email address and you will be asked to link the two, keeping its devices, tracks and measurements. An email address with no account here gets a new OpenRed account.';
+      'If you already have an OpenRed account, sign in with an Ibercivis account at its confirmed email address and you will be asked to link the two, keeping its devices, tracks and measurements. With an email address that has no account here, you will be asked whether to create a new OpenRed account.';
 
   @override
   String get ibercivisLinkTitle => 'Link your OpenRed account?';
@@ -254,6 +254,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ibercivisLinkDecline => 'No, thanks';
+
+  @override
+  String get ibercivisNewAccountTitle => 'Create your OpenRed account?';
+
+  @override
+  String ibercivisNewAccountBody(String email) {
+    return 'OpenRed has no account with $email yet. Create one to sign in to OpenRed with your Ibercivis account from now on.';
+  }
+
+  @override
+  String get ibercivisNewAccountTerms =>
+      'By creating it, you accept OpenRed\'s terms of service and privacy policy.';
+
+  @override
+  String get ibercivisNewAccountDeclineNote =>
+      'If you decline, nothing changes: you are not signed in, and no OpenRed account is created.';
+
+  @override
+  String get ibercivisNewAccountAccept => 'Create my account';
+
+  @override
+  String get ibercivisNewAccountDecline => 'No, thanks';
+
+  @override
+  String get termsOfService => 'Terms of service';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get snackIbercivisNewAccountDeclined =>
+      'No OpenRed account was created, and you are not signed in. To create one, sign in again and accept.';
 
   @override
   String get snackIbercivisCancelled => 'Ibercivis sign-in cancelled';

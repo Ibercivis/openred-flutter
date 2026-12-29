@@ -6,7 +6,9 @@ Ibercivis account. **Never commit the passwords of the two accounts.**
 Before you submit the release, do these things:
 
 - Settle the text that offers to connect an account, and its version `ibercivisAccountLinkWording`.
-  The API refuses any other version, so it cannot change once this release is published.
+  Settle also the text that asks whether to create one, and its version
+  `ibercivisNewAccountWording`. The API refuses any other version, so neither can change once this
+  release is published.
 - Raise the build number in `pubspec.yaml` above the last one in each store, and the version in
   `download_page.html`. The minimum the API asks for compares that build number.
 - Check that the sign-in with an Ibercivis account works in production. There,

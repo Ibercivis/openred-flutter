@@ -8,7 +8,7 @@ import '../../config.dart';
 import '../../ibercivis_account.dart';
 import '../../l10n/app_localizations.dart';
 import '../../main.dart';
-import 'ibercivis_account_link_dialog.dart';
+import 'ibercivis_account_offer_dialog.dart';
 
 /// [ibercivisAccountOnly]: as in [SignInOptions]. When it is true, the message
 /// names no password and no Google.
@@ -36,6 +36,11 @@ SnackBar ibercivisSignInFailureSnackBar(
       ibercivisAccountOnly
           ? l10n.snackIbercivisLinkDeclinedOnlyWayIn
           : l10n.snackIbercivisLinkDeclined,
+      Colors.orange,
+      const Duration(seconds: 6),
+    ),
+    IbercivisSignInFailure.newAccountDeclined => (
+      l10n.snackIbercivisNewAccountDeclined,
       Colors.orange,
       const Duration(seconds: 6),
     ),
@@ -214,8 +219,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
     final failure = await _apiService.loginWithIbercivisAccount(
       options.ibercivisAccount!,
-      confirmLink: (offer) async =>
-          mounted && await showIbercivisAccountLinkDialog(context, offer),
+      confirmOffer: (offer) async =>
+          mounted && await showIbercivisAccountOfferDialog(context, offer),
     );
 
     // This one waits on the system browser, so the screen may be gone by the

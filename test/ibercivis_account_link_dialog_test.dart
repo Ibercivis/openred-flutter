@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:open_red/features/auth/ibercivis_account_link_dialog.dart';
+import 'package:open_red/features/auth/ibercivis_account_offer_dialog.dart';
 import 'package:open_red/ibercivis_account.dart';
 import 'package:open_red/l10n/app_localizations.dart';
 
@@ -21,7 +21,7 @@ Future<List<bool>> openDialog(WidgetTester tester) async {
       home: Builder(
         builder: (context) => TextButton(
           onPressed: () async =>
-              answers.add(await showIbercivisAccountLinkDialog(context, offer)),
+              answers.add(await showIbercivisAccountOfferDialog(context, offer)),
           child: const Text('sign in'),
         ),
       ),
