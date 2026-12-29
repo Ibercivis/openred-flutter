@@ -98,10 +98,10 @@ class IbercivisAccountCode {
 /// Somebody closed the browser or declined. Not a failure to report as one.
 class IbercivisAccountCancelled implements Exception {}
 
-/// The version of the wording `showIbercivisAccountOfferDialog` shows when it asks to link. The API
-/// records it with the acceptance and refuses an acceptance of any other, so it
-/// changes with that text, in the React app and in the API's
-/// `IBERCIVIS_ACCOUNT_LINK_WORDING`, together. The text is a placeholder until
+/// The version of the wording `showIbercivisAccountOfferDialog` shows when it
+/// asks to link. The API records it with the acceptance and refuses an
+/// acceptance of any other, so it changes with that text, in the React app and
+/// in the API's `IBERCIVIS_ACCOUNT_LINK_WORDING`, together. The text is a placeholder until
 /// the wording shared by the Ibercivis sites is agreed.
 ///
 /// A published build sends this value for as long as somebody has it installed.

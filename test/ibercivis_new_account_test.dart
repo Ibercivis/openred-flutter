@@ -84,6 +84,19 @@ void main() {
       expect(sent, hasLength(1));
       expect(await ApiService().getToken(), isNull);
     });
+
+    test('a refused acceptance signs nobody in', () async {
+      final failure = await redeem(
+        [
+          http.Response(jsonEncode(offer), 202),
+          http.Response(jsonEncode({'new_account_ticket': ['Incorrect value']}), 400),
+        ],
+        confirmOffer: (_) async => true,
+      );
+
+      expect(failure, IbercivisSignInFailure.failed);
+      expect(await ApiService().getToken(), isNull);
+    });
   });
 
   group('the step', () {
