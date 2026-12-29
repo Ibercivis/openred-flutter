@@ -98,7 +98,7 @@ class IbercivisAccountCode {
 /// Somebody closed the browser or declined. Not a failure to report as one.
 class IbercivisAccountCancelled implements Exception {}
 
-/// The version of the wording `showIbercivisAccountLinkDialog` shows. The API
+/// The version of the wording `showIbercivisAccountOfferDialog` shows when it asks to link. The API
 /// records it with the acceptance and refuses an acceptance of any other, so it
 /// changes with that text, in the React app and in the API's
 /// `IBERCIVIS_ACCOUNT_LINK_WORDING`, together. The text is a placeholder until
@@ -109,26 +109,44 @@ class IbercivisAccountCancelled implements Exception {}
 /// API afterwards stops every published build from linking an account.
 const String ibercivisAccountLinkWording = '2026-12-placeholder';
 
-/// The API's answer when an OpenRed account already holds the address: no token
-/// yet, and an offer to link that account, good for one answer within minutes.
-class IbercivisAccountLinkOffer {
-  const IbercivisAccountLinkOffer({required this.linkTicket, required this.email});
+/// The same, for the wording it shows before an account is created: the API's
+/// `IBERCIVIS_NEW_ACCOUNT_WORDING`.
+const String ibercivisNewAccountWording = '2026-12-new-account-placeholder';
 
-  /// Opaque. Sent back as it came, and only if the person accepts.
-  final String linkTicket;
+/// The API's answer when it asks before it signs somebody in: no token yet, and
+/// a question good for one answer within minutes.
+sealed class IbercivisAccountOffer {
+  const IbercivisAccountOffer({required this.email});
 
-  /// The address of the account that would be linked.
+  /// The address of the Ibercivis account just signed in with.
   final String email;
 }
 
-/// Asks the person whether to link the account the offer names. True links it.
-typedef ConfirmIbercivisAccountLink = Future<bool> Function(IbercivisAccountLinkOffer offer);
+/// An OpenRed account already holds the address: whether to link it.
+class IbercivisAccountLinkOffer extends IbercivisAccountOffer {
+  const IbercivisAccountLinkOffer({required this.linkTicket, required super.email});
+
+  /// Opaque. Sent back as it came, and only if the person accepts.
+  final String linkTicket;
+}
+
+/// No OpenRed account holds the address: whether to create one.
+class IbercivisNewAccountOffer extends IbercivisAccountOffer {
+  const IbercivisNewAccountOffer({required this.ticket, required super.email});
+
+  /// Opaque, like [IbercivisAccountLinkOffer.linkTicket].
+  final String ticket;
+}
+
+/// Asks the person what the offer asks. True links or creates the account.
+typedef ConfirmIbercivisAccountOffer = Future<bool> Function(IbercivisAccountOffer offer);
 
 /// Why an Ibercivis account sign-in did not finish.
 ///
 /// [declined]: an OpenRed account already holds the address, and the person
-/// chose not to link it. Nothing was written.
-enum IbercivisSignInFailure { cancelled, emailInUse, declined, failed }
+/// chose not to link it. [newAccountDeclined]: none does, and the person chose
+/// not to create one. Nothing was written in either case.
+enum IbercivisSignInFailure { cancelled, emailInUse, declined, newAccountDeclined, failed }
 
 /// Opens [service]'s sign-in in the system browser and waits for the code.
 ///

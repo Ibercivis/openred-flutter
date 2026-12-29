@@ -116,7 +116,7 @@
   ,"snackGoogleLoginFailed": "Google login failed"
   ,"snackGoogleNotSupported": "Google sign-in is not available on this platform"
   ,"continueWithIbercivis": "Sign in with your Ibercivis account"
-  ,"ibercivisOnlyWayIn": "If you already have an OpenRed account, sign in with an Ibercivis account at its confirmed email address and you will be asked to link the two, keeping its devices, tracks and measurements. An email address with no account here gets a new OpenRed account."
+  ,"ibercivisOnlyWayIn": "If you already have an OpenRed account, sign in with an Ibercivis account at its confirmed email address and you will be asked to link the two, keeping its devices, tracks and measurements. With an email address that has no account here, you will be asked whether to create a new OpenRed account."
   ,"ibercivisLinkTitle": "Link your OpenRed account?"
   ,"ibercivisLinkBody": "An OpenRed account already uses {email}. Link it to your Ibercivis account to sign in to it this way from now on, with all its devices, tracks and measurements."
   ,"@ibercivisLinkBody": {
@@ -128,6 +128,20 @@
   ,"ibercivisLinkDeclineNote": "If you decline, nothing changes: you are not signed in, that account stays as it is, and no second account is created."
   ,"ibercivisLinkAccept": "Link my account"
   ,"ibercivisLinkDecline": "No, thanks"
+  ,"ibercivisNewAccountTitle": "Create your OpenRed account?"
+  ,"ibercivisNewAccountBody": "OpenRed has no account with {email} yet. Create one to sign in to OpenRed with your Ibercivis account from now on."
+  ,"@ibercivisNewAccountBody": {
+    "placeholders": {
+      "email": {"type": "String"}
+    }
+  }
+  ,"ibercivisNewAccountTerms": "By creating it, you accept OpenRed's terms of service and privacy policy."
+  ,"ibercivisNewAccountDeclineNote": "If you decline, nothing changes: you are not signed in, and no OpenRed account is created."
+  ,"ibercivisNewAccountAccept": "Create my account"
+  ,"ibercivisNewAccountDecline": "No, thanks"
+  ,"termsOfService": "Terms of service"
+  ,"privacyPolicy": "Privacy policy"
+  ,"snackIbercivisNewAccountDeclined": "No OpenRed account was created, and you are not signed in. To create one, sign in again and accept."
   ,"snackIbercivisCancelled": "Ibercivis sign-in cancelled"
   ,"snackIbercivisEmailInUse": "An OpenRed account already uses this email address, so no second one was created. Sign in above the way you created it: with its password, or with Google."
   ,"snackIbercivisLinkDeclined": "Nothing was linked. You can still sign in above with that account's password, or with Google."

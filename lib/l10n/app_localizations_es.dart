@@ -232,7 +232,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ibercivisOnlyWayIn =>
-      'Si ya tienes una cuenta de OpenRed, inicia sesión con una cuenta Ibercivis con su correo electrónico confirmado y se te pedirá vincularlas, con sus dispositivos, tracks y medidas. Un correo sin cuenta aquí recibe una cuenta de OpenRed nueva.';
+      'Si ya tienes una cuenta de OpenRed, inicia sesión con una cuenta Ibercivis con su correo electrónico confirmado y se te pedirá vincularlas, con sus dispositivos, tracks y medidas. Con un correo sin cuenta aquí, se te preguntará si quieres crear una cuenta de OpenRed nueva.';
 
   @override
   String get ibercivisLinkTitle => '¿Vincular tu cuenta de OpenRed?';
@@ -255,6 +255,38 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ibercivisLinkDecline => 'No, gracias';
+
+  @override
+  String get ibercivisNewAccountTitle => '¿Crear tu cuenta de OpenRed?';
+
+  @override
+  String ibercivisNewAccountBody(String email) {
+    return 'OpenRed aún no tiene ninguna cuenta con $email. Crea una para entrar en OpenRed con tu cuenta Ibercivis a partir de ahora.';
+  }
+
+  @override
+  String get ibercivisNewAccountTerms =>
+      'Al crearla aceptas las condiciones de uso y la política de privacidad de OpenRed.';
+
+  @override
+  String get ibercivisNewAccountDeclineNote =>
+      'Si no aceptas, no cambia nada: no inicias sesión y no se crea ninguna cuenta de OpenRed.';
+
+  @override
+  String get ibercivisNewAccountAccept => 'Crear mi cuenta';
+
+  @override
+  String get ibercivisNewAccountDecline => 'No, gracias';
+
+  @override
+  String get termsOfService => 'Condiciones de uso';
+
+  @override
+  String get privacyPolicy => 'Política de privacidad';
+
+  @override
+  String get snackIbercivisNewAccountDeclined =>
+      'No se ha creado ninguna cuenta de OpenRed y no has iniciado sesión. Para crearla, inicia sesión otra vez y acepta.';
 
   @override
   String get snackIbercivisCancelled =>

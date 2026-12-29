@@ -490,7 +490,7 @@ abstract class AppLocalizations {
   /// No description provided for @ibercivisOnlyWayIn.
   ///
   /// In en, this message translates to:
-  /// **'If you already have an OpenRed account, sign in with an Ibercivis account at its confirmed email address and you will be asked to link the two, keeping its devices, tracks and measurements. An email address with no account here gets a new OpenRed account.'**
+  /// **'If you already have an OpenRed account, sign in with an Ibercivis account at its confirmed email address and you will be asked to link the two, keeping its devices, tracks and measurements. With an email address that has no account here, you will be asked whether to create a new OpenRed account.'**
   String get ibercivisOnlyWayIn;
 
   /// No description provided for @ibercivisLinkTitle.
@@ -528,6 +528,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No, thanks'**
   String get ibercivisLinkDecline;
+
+  /// No description provided for @ibercivisNewAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your OpenRed account?'**
+  String get ibercivisNewAccountTitle;
+
+  /// No description provided for @ibercivisNewAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenRed has no account with {email} yet. Create one to sign in to OpenRed with your Ibercivis account from now on.'**
+  String ibercivisNewAccountBody(String email);
+
+  /// No description provided for @ibercivisNewAccountTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'By creating it, you accept OpenRed\'s terms of service and privacy policy.'**
+  String get ibercivisNewAccountTerms;
+
+  /// No description provided for @ibercivisNewAccountDeclineNote.
+  ///
+  /// In en, this message translates to:
+  /// **'If you decline, nothing changes: you are not signed in, and no OpenRed account is created.'**
+  String get ibercivisNewAccountDeclineNote;
+
+  /// No description provided for @ibercivisNewAccountAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Create my account'**
+  String get ibercivisNewAccountAccept;
+
+  /// No description provided for @ibercivisNewAccountDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'No, thanks'**
+  String get ibercivisNewAccountDecline;
+
+  /// No description provided for @termsOfService.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of service'**
+  String get termsOfService;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @snackIbercivisNewAccountDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'No OpenRed account was created, and you are not signed in. To create one, sign in again and accept.'**
+  String get snackIbercivisNewAccountDeclined;
 
   /// No description provided for @snackIbercivisCancelled.
   ///

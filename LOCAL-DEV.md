@@ -86,11 +86,17 @@ What happens when it is pressed:
   and the ID token stay on the API**; the app reads neither.
 - When an OpenRed account already holds the address, the API may answer `202` with an offer instead
   of a `key`, under the conditions its `LOCAL-DEV.md` lists. The app then asks, in
-  `lib/features/auth/ibercivis_account_link_dialog.dart`, and only on **Link my account** posts the
+  `lib/features/auth/ibercivis_account_offer_dialog.dart`, and only on **Link my account** posts the
   offer back to `POST /dj-rest-auth/ibercivis/link/` with the version of the text it showed,
-  `ibercivisAccountLinkWording`. Declining posts nothing. A published build keeps
-  sending its version, so the API has to keep accepting it. The text names the terms of service and
-  the privacy policy without linking them: the app has no page or address for either.
+  `ibercivisAccountLinkWording`. Declining posts nothing.
+- When no OpenRed account holds the address and the API accepts only an Ibercivis account, it
+  answers `202` with another offer. The same dialog shows the terms and asks whether to create the
+  account. Only **Create my account** posts that offer, to
+  `POST /dj-rest-auth/ibercivis/new-account/`, with `ibercivisNewAccountWording`.
+
+A published build keeps sending its two versions, so the API has to keep accepting them. The dialog
+opens the terms of service and the privacy policy in the browser, at the web app's pages on
+`map.open-red.es`.
 
 `android:taskAffinity=""` is gone from `MainActivity`: with it, AppAuth drops the code on its way
 back. The manifest says why.
@@ -154,14 +160,15 @@ Neither has been exercised.
 and the service's half in [`Ibercivis/citsci-federation`](https://github.com/Ibercivis/citsci-federation).
 
 The link step is covered by `test/ibercivis_account_link_test.dart`, against a fake API, and
-`test/ibercivis_account_link_dialog_test.dart`. The ways in and the refused `key` are covered by
+`test/ibercivis_account_link_dialog_test.dart`. `test/ibercivis_new_account_test.dart` covers the
+question to a person with no OpenRed account. The ways in and the refused `key` are covered by
 `test/stored_token_test.dart`, and what the sign-in screen shows, with the hidden gesture, by
-`test/ways_in_test.dart`. `test/minimum_build_test.dart` covers the check at launch. All five run on Flutter 3.38.10, and so does
-`test/app_header_test.dart`. That test checks the header that every request to the API carries:
+`test/ways_in_test.dart`. `test/minimum_build_test.dart` covers the check at launch. All six run on Flutter 3.38.10, and so
+does `test/app_header_test.dart`. That test checks the header that every request to the API carries:
 `X-Citsci-App: open_red/<version>+<build number>`, which is the `name` and `version` in
 `pubspec.yaml`. The phone reports the version and the build number, but not the name, so
-`lib/api_service.dart` writes the name itself. The test fails when the two names differ. The link
-step, the refused `key`, the hidden gesture and the message to update have not been run on a device.
+`lib/api_service.dart` writes the name itself. The test fails when the two names differ. The two
+questions, the refused `key`, the hidden gesture and the message to update have not been run on a device.
 
 The sign-in was run on 8 December 2026, debug build, Flutter 3.38.10, on a Nothing Phone (3a) Pro
 with Android 17 (API 37), against a local stack reached as described above. The button appeared; the

@@ -467,11 +467,11 @@ class ApiService {
   /// Returns `null` when signed in, or an [IbercivisSignInFailure] which the
   /// login screens turn into a message in the person's language.
   ///
-  /// [confirmLink] answers an [IbercivisAccountLinkOffer], if the backend makes
-  /// one, and the accounts are linked only if it answers true.
+  /// [confirmOffer] answers an [IbercivisAccountOffer], if the backend makes
+  /// one, and an account is linked or created only if it answers true.
   Future<IbercivisSignInFailure?> loginWithIbercivisAccount(
     IbercivisAccountService service, {
-    required ConfirmIbercivisAccountLink confirmLink,
+    required ConfirmIbercivisAccountOffer confirmOffer,
   }) async {
     final IbercivisAccountCode signIn;
     try {
@@ -482,13 +482,13 @@ class ApiService {
       debugPrint('Ibercivis account authorization failed: $e');
       return IbercivisSignInFailure.failed;
     }
-    return redeemIbercivisAccountCode(signIn, confirmLink: confirmLink);
+    return redeemIbercivisAccountCode(signIn, confirmOffer: confirmOffer);
   }
 
   /// The backend's half of [loginWithIbercivisAccount], from the code onwards.
   Future<IbercivisSignInFailure?> redeemIbercivisAccountCode(
     IbercivisAccountCode signIn, {
-    required ConfirmIbercivisAccountLink confirmLink,
+    required ConfirmIbercivisAccountOffer confirmOffer,
   }) async {
     try {
       final response = await http.post(
@@ -508,21 +508,31 @@ class ApiService {
 
       if (response.statusCode == 202) {
         final body = _decodeMapOrDetail(response.body);
-        final offer = IbercivisAccountLinkOffer(
-          linkTicket: body['link_ticket'] as String,
-          email: body['email'] as String,
-        );
-        if (!await confirmLink(offer)) return IbercivisSignInFailure.declined;
+        final email = body['email'] as String;
+        final newAccountTicket = body['new_account_ticket'];
+        final offer = newAccountTicket is String
+            ? IbercivisNewAccountOffer(ticket: newAccountTicket, email: email)
+            : IbercivisAccountLinkOffer(linkTicket: body['link_ticket'] as String, email: email);
+        final (path, answer, declined) = switch (offer) {
+          IbercivisAccountLinkOffer() => (
+            'link',
+            {'link_ticket': offer.linkTicket, 'wording': ibercivisAccountLinkWording},
+            IbercivisSignInFailure.declined,
+          ),
+          IbercivisNewAccountOffer() => (
+            'new-account',
+            {'new_account_ticket': offer.ticket, 'wording': ibercivisNewAccountWording},
+            IbercivisSignInFailure.newAccountDeclined,
+          ),
+        };
+        if (!await confirmOffer(offer)) return declined;
         final accepted = await http.post(
-          Uri.parse('$authBaseUrl/dj-rest-auth/ibercivis/link/'),
+          Uri.parse('$authBaseUrl/dj-rest-auth/ibercivis/$path/'),
           headers: await _apiHeaders({'Content-Type': 'application/json'}),
-          body: jsonEncode({
-            'link_ticket': offer.linkTicket,
-            'wording': ibercivisAccountLinkWording,
-          }),
+          body: jsonEncode(answer),
         ).timeout(const Duration(seconds: 15));
         if (accepted.statusCode == 200) return await _keepIbercivisToken(accepted);
-        debugPrint('Ibercivis account link refused: ${accepted.statusCode} ${accepted.body}');
+        debugPrint('Ibercivis account acceptance refused: ${accepted.statusCode} ${accepted.body}');
         return IbercivisSignInFailure.failed;
       }
 

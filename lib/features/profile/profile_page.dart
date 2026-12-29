@@ -7,7 +7,7 @@ import '../../api_service.dart';
 import '../../config.dart';
 import '../../ibercivis_account.dart';
 import '../../l10n/app_localizations.dart';
-import '../auth/ibercivis_account_link_dialog.dart';
+import '../auth/ibercivis_account_offer_dialog.dart';
 import '../auth/login_screen.dart';
 import 'settings_page.dart';
 
@@ -174,8 +174,8 @@ class _ProfilePageState extends State<ProfilePage> {
 
     final failure = await _apiService.loginWithIbercivisAccount(
       options.ibercivisAccount!,
-      confirmLink: (offer) async =>
-          mounted && await showIbercivisAccountLinkDialog(context, offer),
+      confirmOffer: (offer) async =>
+          mounted && await showIbercivisAccountOfferDialog(context, offer),
     );
 
     if (!mounted) return;

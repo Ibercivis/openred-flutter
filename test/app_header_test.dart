@@ -74,7 +74,7 @@ void main() {
               codeVerifier: 'the-verifier',
               redirectUri: ibercivisAccountRedirectUri,
             ),
-            confirmLink: (_) async => true,
+            confirmOffer: (_) async => true,
           ),
       'sign-up': () => api.register('Chiara', 'chiara@openred.invalid', 'a-password'),
       'the map': () => api.getH3Aggregation(
