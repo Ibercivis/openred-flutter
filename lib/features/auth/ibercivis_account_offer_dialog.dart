@@ -54,11 +54,11 @@ Future<bool> showIbercivisAccountOfferDialog(
               spacing: 8,
               children: [
                 TextButton(
-                  onPressed: () => _open(_termsOfService),
+                  onPressed: () => _open(context, _termsOfService),
                   child: Text(l10n.termsOfService),
                 ),
                 TextButton(
-                  onPressed: () => _open(_privacyPolicy),
+                  onPressed: () => _open(context, _privacyPolicy),
                   child: Text(l10n.privacyPolicy),
                 ),
               ],
@@ -86,10 +86,15 @@ Future<bool> showIbercivisAccountOfferDialog(
   return accepted ?? false;
 }
 
-Future<void> _open(Uri page) async {
+Future<void> _open(BuildContext context, Uri page) async {
+  var opened = false;
   try {
-    await launchUrl(page, mode: LaunchMode.externalApplication);
+    opened = await launchUrl(page, mode: LaunchMode.externalApplication);
   } catch (e) {
     debugPrint('Could not open $page: $e');
   }
+  if (opened || !context.mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text(AppLocalizations.of(context).aboutOpenUrlFailed('$page'))),
+  );
 }

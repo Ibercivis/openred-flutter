@@ -103,12 +103,14 @@ void main() {
     Future<List<bool>> openDialog(WidgetTester tester) async {
       final answers = <bool>[];
       await tester.pumpWidget(anApp(
-        (context) => TextButton(
-          onPressed: () async => answers.add(await showIbercivisAccountOfferDialog(
-            context,
-            const IbercivisNewAccountOffer(ticket: 'one-answer', email: 'newcomer@openred.invalid'),
-          )),
-          child: const Text('sign in'),
+        (context) => Scaffold(
+          body: TextButton(
+            onPressed: () async => answers.add(await showIbercivisAccountOfferDialog(
+              context,
+              const IbercivisNewAccountOffer(ticket: 'one-answer', email: 'newcomer@openred.invalid'),
+            )),
+            child: const Text('sign in'),
+          ),
         ),
       ));
       await tester.tap(find.text('sign in'));
@@ -142,6 +144,19 @@ void main() {
         'https://map.open-red.es/terms-of-service',
         'https://map.open-red.es/privacy-policy',
       ]);
+    });
+
+    testWidgets('shows the address of a page that does not open', (tester) async {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/url_launcher'),
+        (call) async => false,
+      );
+      await openDialog(tester);
+
+      await tester.tap(find.text('Terms of service'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('https://map.open-red.es/terms-of-service'), findsOneWidget);
     });
 
     testWidgets('creates only on accept', (tester) async {
