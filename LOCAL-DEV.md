@@ -61,7 +61,7 @@ The sign-in screen asks the API which ways in are open, at `GET /dj-rest-auth/si
 |---|---|
 | `ibercivis_account_only: true`, with `app_sign_in` | **"Sign in with your Ibercivis account"** alone |
 | `ibercivis_account_only: false` | The password, Google and sign-up |
-| No `app_sign_in`, an error, or nothing at all | The same |
+| No `app_sign_in`, an `issuer` that is not HTTPS, an error, or nothing at all | The same |
 
 `app_sign_in` is `{"issuer": ..., "client_id": ...}`: the service to open, and the API's client
 there. **The app has no copy of either**, because a published build cannot be changed and the

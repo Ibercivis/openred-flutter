@@ -93,6 +93,14 @@ void main() {
     expect(ibercivisButton, findsNothing);
   });
 
+  testWidgets("today's ways in when the service is over plain HTTP", (tester) async {
+    final overHttp = {...service, 'issuer': 'http://sign-in.openred.test/realms/a'};
+    await open(tester, () => options(only: true, appSignIn: overHttp));
+
+    expectTodaysWaysIn();
+    expect(ibercivisButton, findsNothing);
+  });
+
   group('holding the logo', () {
     testWidgets('adds the Ibercivis button, after who it refuses', (tester) async {
       await open(tester, () => options(only: false), holdLogo: true);
